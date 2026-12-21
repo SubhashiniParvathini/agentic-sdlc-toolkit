@@ -1,6 +1,7 @@
 {
   "workflow": "agentic-sdlc",
   "project_id": "todo-list",
+  "project_name": "To-do list",
   "status": "completed",
   "current_phase": 8,
   "current_phase_name": "pull-request",
@@ -33,6 +34,5 @@
     "code-review.md",
     "verification-report.md",
     "pr-description.md"
-  ],
-  "execution_mode": "completed"
+  ]
 }

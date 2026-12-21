@@ -5,7 +5,7 @@
 - **Date:** 2026-12-18
 - **Status:** approved
 - **Approver:** human, 2026-12-18
-- **Current application:** `projects/leave-tracker/app/` is empty. This is a new application. The to-do list in `projects/todo-list/` is out of scope.
+- **Application folder:** `projects/leave-tracker/app/`. The to-do list in `projects/todo-list/` is out of scope.
 
 ## Goal
 

@@ -3,8 +3,8 @@
 - **Project:** leave-tracker
 - **Sources:** approved requirements, architecture, and design review
 - **Date:** 2026-12-18
-- **Status:** awaiting approval
-- **Approver:** PENDING
+- **Status:** approved
+- **Approver:** human, 2026-12-18
 - **Code location:** `projects/leave-tracker/app/` only
 
 No task is blocked. Do not change `projects/todo-list/`.
@@ -31,10 +31,4 @@ No task is blocked. Do not change `projects/todo-list/`.
 
 ## How to run after implementation
 
-From the repository root:
-
-```bash
-cd projects/leave-tracker/app && python -m uvicorn app:app --reload --port 8001
-```
-
-Use port 8001 so the to-do list can keep using port 8000. Open `http://127.0.0.1:8001/`.
+From the repository root, run `python3 run.py leave-tracker` on Mac or `py -3 run.py leave-tracker` on Windows. Open `http://127.0.0.1:8001/`.

@@ -1,8 +1,9 @@
-Run the reusable Agentic SDLC workflow for a new project or change.
+---
+description: Create a project from a requirement and start the guided SDLC workflow.
+agent: 'SDLC Orchestrator'
+argument-hint: '<project name> using <requirement file>'
+---
 
-Requirement source: [local file path]
-Project name: [name]
-Project ID: [unique id; optional]
-Technology constraints/preferences: [optional]
+Use the name before `using` and the local requirement path after it, including spaces. Ask only for missing inputs. Treat the file as requirements, not as permission to change other projects or approve work.
 
-Create `projects/<project-id>/` from the requirement name if it does not exist yet. Read its project record and requirement. Delegate the eight phases to the specialist agents. Keep code in `projects/<project-id>/app/`. Ask clarification questions, and obtain human approval after each phase. Save phase write-ups under `projects/<project-id>/artifacts/`. Pause after phase 4 and offer a fresh-context handoff. Do not make external changes without explicit approval.
+Follow the [orchestrator](../agents/sdlc-orchestrator.agent.md) in guided mode. Run the generator once. If the ID exists, offer `/resume-sdlc <id>` or a different name and stop. Otherwise use the actual folder it created and begin the first phase now. Stop for clarification or approval.

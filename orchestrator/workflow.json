@@ -1,5 +1,5 @@
 {
-  "workflow": "agentic-sdlc-factory",
+  "workflow": "agentic-sdlc",
   "version": "2.0",
   "phases": [
     {"id": 1, "name": "requirements", "agent": "Requirements Agent", "artifact": "requirements.md"},
@@ -17,8 +17,7 @@
     "requirement": "intake/requirement.md",
     "artifacts": "artifacts/",
     "application_source": "app/",
-    "tests": "tests/",
-    "documentation": "docs/",
+    "tests": "app/tests/",
     "checkpoint": "state.json"
   },
   "controls": {
@@ -31,11 +30,5 @@
     "reject_stops_workflow": true,
     "checkpoint_after_decision": true,
     "no_unbounded_self_retry": true
-  },
-  "storage": {
-    "project_workspace": "projects/<project-id>/",
-    "artifacts": "projects/<project-id>/artifacts/*.md",
-    "checkpoint": "projects/<project-id>/state.json",
-    "format": "markdown-and-json"
   }
 }

@@ -5,7 +5,9 @@ alwaysApply: true
 
 # Project state
 
-- When changing the `state.json` format, update `scripts/new_project.py` and `.github/agents/sdlc-orchestrator.agent.md` together. Verify the format with a freshly generated project, not just existing examples.
+- When changing `state.json`, keep the format consistent across `scripts/new_project.py`, `scripts/checkpoint.py` and the orchestrator instructions. Verify with a freshly generated project.
 - Use `orchestrator/workflow.json` as the source of phase IDs and names. Keep each `phase_states["<id>"].stage_name`, `current_phase_name` and `last_completed_phase_name` aligned with its ID on every write.
 - Before any phase is complete, use `last_completed_phase: 0` and `last_completed_phase_name: null`.
 - Preserve existing progress, approvals and event history when adding fields to older checkpoints.
+- For web apps use `{port}` in `runtime.run` and let `scripts/ports.py` assign the port. Keep saved assignments stable and startup alternatives temporary. Do not allocate a port for a non-server app.
+- Remove obsolete code, files and duplicate instructions when replacing a workflow. Keep user data and project history, and check references before deleting anything.

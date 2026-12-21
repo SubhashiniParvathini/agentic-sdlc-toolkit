@@ -1,9 +1,11 @@
+from importlib import import_module
+
 from fastapi.testclient import TestClient
+
+leave_app = import_module("projects.leave-tracker.app.app")
 
 
 def client_for(tmp_path, monkeypatch, name="leave.db"):
-    import app as leave_app
-
     monkeypatch.setattr(leave_app, "DB_PATH", tmp_path / name)
     leave_app.init_db()
     return TestClient(leave_app.app), leave_app

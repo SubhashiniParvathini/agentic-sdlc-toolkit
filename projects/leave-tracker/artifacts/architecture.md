@@ -5,13 +5,13 @@
 - **Date:** 2026-12-18
 - **Status:** approved
 - **Approver:** human, 2026-12-18
-- **Application folder:** `projects/leave-tracker/app/` (empty today)
+- **Application folder:** `projects/leave-tracker/app/`
 
 ## Decision
 
 One small local application. A single Python process serves one web page and a JSON API. Requests are stored in a SQLite file inside `projects/leave-tracker/app/`.
 
-The requirement does not name a language or framework. This stack is a recommendation for a single-user page with local file storage. It is not copied from the to-do list. Implementation must wait until this architecture is approved.
+The approved stack supports a single-user page with local file storage.
 
 ## Why this shape
 
@@ -79,4 +79,4 @@ The page calls these routes. Filtering by status happens in the page from the fu
 
 ## Unresolved questions
 
-None that block this design. The stack recommendation still needs approval before any code is written.
+None that block this design.

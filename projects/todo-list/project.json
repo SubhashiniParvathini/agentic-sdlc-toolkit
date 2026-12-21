@@ -4,6 +4,13 @@
   "description": "To-do list application. Priority was added from the requirement in intake/requirement.md.",
   "requirement_source": "intake/requirement.md",
   "application_path": "app",
+  "runtime": {
+    "port": 8000,
+    "run": ["python", "-m", "uvicorn", "app:app", "--port", "{port}"],
+    "run_requirements": "requirements.txt",
+    "test": ["python", "-m", "pytest", "-q", "tests"],
+    "test_requirements": "requirements-dev.txt"
+  },
   "target_stack": {
     "status": "existing",
     "language": "Python",
