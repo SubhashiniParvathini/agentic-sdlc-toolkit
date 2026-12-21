@@ -1,0 +1,41 @@
+{
+  "workflow": "agentic-sdlc-factory",
+  "version": "2.0",
+  "phases": [
+    {"id": 1, "name": "requirements", "agent": "Requirements Agent", "artifact": "requirements.md"},
+    {"id": 2, "name": "architecture", "agent": "Architecture Agent", "artifact": "architecture.md"},
+    {"id": 3, "name": "design-review", "agent": "Design Review Agent", "artifact": "design-review.md"},
+    {"id": 4, "name": "implementation-planning", "agent": "Planning Agent", "artifact": "impl-plan.md"},
+    {"id": 5, "name": "implementation", "agent": "Implementation Agent", "artifact": "implementation-report.md"},
+    {"id": 6, "name": "code-review", "agent": "Code Review Agent", "artifact": "code-review.md"},
+    {"id": 7, "name": "verification", "agent": "Verification Agent", "artifact": "verification-report.md"},
+    {"id": 8, "name": "pull-request", "agent": "PR Agent", "artifact": "pr-description.md"}
+  ],
+  "workspace": {
+    "root": "projects/<project-id>/",
+    "manifest": "project.json",
+    "requirement": "intake/requirement.md",
+    "artifacts": "artifacts/",
+    "application_source": "app/",
+    "tests": "tests/",
+    "documentation": "docs/",
+    "checkpoint": "state.json"
+  },
+  "controls": {
+    "human_approval_after_each_phase": true,
+    "max_retries_per_phase": 3,
+    "checkpoint_after_each_phase": true,
+    "pause_after_phase": 4,
+    "remote_pr_requires_explicit_approval": true,
+    "approval_required_to_advance": true,
+    "reject_stops_workflow": true,
+    "checkpoint_after_decision": true,
+    "no_unbounded_self_retry": true
+  },
+  "storage": {
+    "project_workspace": "projects/<project-id>/",
+    "artifacts": "projects/<project-id>/artifacts/*.md",
+    "checkpoint": "projects/<project-id>/state.json",
+    "format": "markdown-and-json"
+  }
+}

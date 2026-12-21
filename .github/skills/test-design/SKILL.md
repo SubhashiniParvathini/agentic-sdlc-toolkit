@@ -1,0 +1,3 @@
+# Test design skill (domain-neutral)
+
+For every approved acceptance criterion, derive manual and automation candidates from the actual application's business rules. Cover happy path, invalid input, missing/empty data, boundary values, permissions, error handling, persistence and regression where relevant. Include preconditions, test data, steps and expected results. Keep manual cases framework-neutral. Generate Gherkin when requested. Automation code must follow the active project's approved language/framework; if none exists, propose one and ask approval before adding it. Do not assume Selenium, Playwright, Java or Python without evidence/approval.

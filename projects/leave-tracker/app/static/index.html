@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leave tracker</title>
+<style>
+  :root {
+    --bg: #eef4f2;
+    --ink: #14221f;
+    --muted: #5c6d68;
+    --card: #fbfefd;
+    --line: #d5e3de;
+    --accent: #0f6e62;
+    --pending: #8a5a12;
+    --pending-bg: #fbf3df;
+    --approved: #1d6b45;
+    --approved-bg: #e5f6ec;
+    --rejected: #9a3b3b;
+    --rejected-bg: #fdeaea;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    background:
+      radial-gradient(820px 380px at 0% -10%, #cfe8e1 0%, transparent 60%),
+      var(--bg);
+    font: 16px/1.45 "Iowan Old Style", Palatino, Georgia, serif;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { margin-bottom: 22px; }
+  h1 { margin: 0; font-size: 40px; letter-spacing: -0.03em; }
+  header p { margin: 6px 0 0; color: var(--muted); }
+  .layout { display: grid; grid-template-columns: 320px 1fr; gap: 18px; align-items: start; }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 10px 28px #14302a0d;
+  }
+  h2 { margin: 0 0 4px; font-size: 22px; }
+  label { display: block; margin: 12px 0 6px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  input, textarea, select {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font: 15px/1.4 ui-sans-serif, system-ui, sans-serif;
+    color: var(--ink);
+  }
+  textarea { min-height: 76px; resize: vertical; }
+  .hint { margin: 6px 0 0; color: var(--muted); font: 12px/1.3 ui-sans-serif, system-ui, sans-serif; }
+  button {
+    border: 0;
+    border-radius: 999px;
+    padding: 9px 14px;
+    font: 600 14px/1 ui-sans-serif, system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button.primary { background: var(--accent); color: white; width: 100%; margin-top: 14px; padding: 12px; }
+  button.approve { background: var(--approved-bg); color: var(--approved); }
+  button.reject { background: var(--rejected-bg); color: var(--rejected); }
+  button.icon {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 10px;
+    background: #f3ebe3;
+    color: #6b4b32;
+    display: grid;
+    place-items: center;
+  }
+  .error {
+    display: none;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--rejected-bg);
+    color: var(--rejected);
+    font: 14px/1.4 ui-sans-serif, system-ui, sans-serif;
+  }
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 0 0 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .chip {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: #f3f7f5;
+    color: var(--ink);
+    text-align: left;
+  }
+  .chip.active { background: #e5f3ef; border-color: #b7ddd4; color: var(--accent); }
+  .chip b { font: 700 20px/1 ui-sans-serif, system-ui, sans-serif; }
+  .request {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .request:last-child { border-bottom: 0; padding-bottom: 0; }
+  .who { margin: 0; font-size: 18px; }
+  .meta { margin: 4px 0 0; color: var(--muted); font: 14px/1.4 ui-sans-serif, system-ui, sans-serif; }
+  .status {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font: 700 12px/1.4 ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .status.pending { color: var(--pending); background: var(--pending-bg); }
+  .status.approved { color: var(--approved); background: var(--approved-bg); }
+  .status.rejected { color: var(--rejected); background: var(--rejected-bg); }
+  .actions { display: flex; gap: 8px; align-items: center; }
+  .empty { margin: 8px 0 0; color: var(--muted); }
+  @media (max-width: 800px) {
+    .layout, .filters { grid-template-columns: 1fr 1fr; }
+    .layout { grid-template-columns: 1fr; }
+    h1 { font-size: 32px; }
+    .request { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Leave tracker</h1>
+    <p>Record a request, then approve or reject it while it is still pending.</p>
+  </header>
+  <div class="layout">
+    <section class="panel">
+      <h2>New request</h2>
+      <form id="create-form">
+        <label for="employee_name">Employee name</label>
+        <input id="employee_name" name="employee_name" required autocomplete="name">
+        <label for="leave_type">Leave type</label>
+        <select id="leave_type" name="leave_type">
+          <option value="annual">Annual</option>
+          <option value="sick">Sick</option>
+          <option value="unpaid">Unpaid</option>
+        </select>
+        <label for="start_date">Start date</label>
+        <input id="start_date" name="start_date" type="date" required>
+        <label for="end_date">End date</label>
+        <input id="end_date" name="end_date" type="date" required>
+        <label for="reason">Reason</label>
+        <textarea id="reason" name="reason" maxlength="100"></textarea>
+        <p class="hint"><span id="reason-count">0</span>/100</p>
+        <button class="primary" type="submit">Submit request</button>
+        <p class="error" id="form-error" role="alert"></p>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Requests</h2>
+      <div class="filters" role="group" aria-label="Filter by status">
+        <button class="chip active" type="button" data-filter="all">All <b id="count-all">0</b></button>
+        <button class="chip" type="button" data-filter="pending">Pending <b id="count-pending">0</b></button>
+        <button class="chip" type="button" data-filter="approved">Approved <b id="count-approved">0</b></button>
+        <button class="chip" type="button" data-filter="rejected">Rejected <b id="count-rejected">0</b></button>
+      </div>
+      <div id="list"></div>
+    </section>
+  </div>
+</main>
+<script>
+const listEl = document.querySelector("#list");
+const errorEl = document.querySelector("#form-error");
+const reasonEl = document.querySelector("#reason");
+const reasonCount = document.querySelector("#reason-count");
+let requests = [];
+let filter = "all";
+
+reasonEl.addEventListener("input", () => {
+  reasonCount.textContent = String(reasonEl.value.length);
+});
+
+document.querySelectorAll(".chip").forEach((button) => {
+  button.addEventListener("click", () => {
+    filter = button.dataset.filter;
+    document.querySelectorAll(".chip").forEach((chip) => chip.classList.toggle("active", chip === button));
+    render();
+  });
+});
+
+document.querySelector("#create-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const body = {
+    employee_name: form.employee_name.value,
+    leave_type: form.leave_type.value,
+    start_date: form.start_date.value,
+    end_date: form.end_date.value,
+    reason: form.reason.value
+  };
+  if (!body.employee_name.trim()) {
+    showError("Employee name is required.");
+    return;
+  }
+  if (body.reason.length > 100) {
+    showError("Reason must be 100 characters or fewer.");
+    return;
+  }
+  if (body.end_date < body.start_date) {
+    showError("End date cannot be before the start date.");
+    return;
+  }
+  const response = await fetch("/requests", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  if (!response.ok) {
+    showError(await errorText(response));
+    return;
+  }
+  form.reset();
+  reasonCount.textContent = "0";
+  showError("");
+  await load();
+});
+
+async function decide(id, action) {
+  const response = await fetch(`/requests/${id}/${action}`, { method: "POST" });
+  if (!response.ok) showError(await errorText(response));
+  await load();
+}
+
+async function removeRequest(id) {
+  const response = await fetch(`/requests/${id}`, { method: "DELETE" });
+  if (!response.ok) showError(await errorText(response));
+  await load();
+}
+
+async function load() {
+  const response = await fetch("/requests");
+  requests = await response.json();
+  render();
+}
+
+function render() {
+  const counts = {
+    all: requests.length,
+    pending: requests.filter((item) => item.status === "pending").length,
+    approved: requests.filter((item) => item.status === "approved").length,
+    rejected: requests.filter((item) => item.status === "rejected").length
+  };
+  document.querySelector("#count-all").textContent = String(counts.all);
+  document.querySelector("#count-pending").textContent = String(counts.pending);
+  document.querySelector("#count-approved").textContent = String(counts.approved);
+  document.querySelector("#count-rejected").textContent = String(counts.rejected);
+  const shown = filter === "all" ? requests : requests.filter((item) => item.status === filter);
+  if (shown.length === 0) {
+    listEl.innerHTML = '<p class="empty">Nothing in this filter.</p>';
+    return;
+  }
+  listEl.replaceChildren(...shown.map(card));
+}
+
+function card(item) {
+  const row = document.createElement("article");
+  row.className = "request";
+  const copy = document.createElement("div");
+  const who = document.createElement("p");
+  who.className = "who";
+  who.textContent = item.employee_name;
+  const meta = document.createElement("p");
+  meta.className = "meta";
+  meta.textContent = `${labelType(item.leave_type)} · ${item.start_date} to ${item.end_date}`;
+  const status = document.createElement("span");
+  status.className = `status ${item.status}`;
+  status.textContent = item.status;
+  copy.append(who, meta);
+  if (item.reason) {
+    const reason = document.createElement("p");
+    reason.className = "meta";
+    reason.textContent = item.reason;
+    copy.append(reason);
+  }
+  copy.append(status);
+  row.append(copy);
+  if (item.status === "pending") {
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    actions.append(
+      actionButton("Approve", "approve", () => decide(item.id, "approve")),
+      actionButton("Reject", "reject", () => decide(item.id, "reject")),
+      deleteButton(item)
+    );
+    row.append(actions);
+  }
+  return row;
+}
+
+function actionButton(text, className, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = className;
+  button.textContent = text;
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function deleteButton(item) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "icon";
+  button.setAttribute("aria-label", `Delete ${item.employee_name}`);
+  button.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4l1-2zm1 6h2v9h-2V9zm4 0h2v9h-2V9zM7 9h2v9H7V9z"/></svg>';
+  button.addEventListener("click", () => removeRequest(item.id));
+  return button;
+}
+
+function labelType(value) {
+  if (value === "annual") return "Annual";
+  if (value === "sick") return "Sick";
+  if (value === "unpaid") return "Unpaid";
+  return value;
+}
+
+function showError(message) {
+  errorEl.textContent = message;
+  errorEl.style.display = message ? "block" : "none";
+}
+
+async function errorText(response) {
+  try {
+    const body = await response.json();
+    if (typeof body.detail === "string") return body.detail;
+  } catch (_error) {
+    return "The request was not saved.";
+  }
+  return "The request was not saved.";
+}
+
+load();
+</script>
+</body>
+</html>
