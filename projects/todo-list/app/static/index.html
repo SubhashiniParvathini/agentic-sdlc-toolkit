@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasks</title>
+<style>
+  :root {
+    --bg: #f4efe6;
+    --ink: #1c1915;
+    --muted: #6d6458;
+    --card: #fffdf8;
+    --line: #e4d9c8;
+    --accent: #c4552a;
+    --low: #2f6b4f;
+    --medium: #9a6b12;
+    --high: #a33b32;
+    --low-bg: #e5f3eb;
+    --medium-bg: #fbf3df;
+    --high-bg: #fde8e4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 420px at 100% -10%, #f7d7c4 0%, transparent 55%),
+      var(--bg);
+    font: 16px/1.45 "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 36px 20px 64px; }
+  header { display: flex; justify-content: space-between; gap: 16px; align-items: end; margin-bottom: 22px; }
+  h1 { margin: 0; font-size: 42px; letter-spacing: -0.03em; }
+  header p { margin: 6px 0 0; color: var(--muted); }
+  .api-link { color: var(--accent); font-family: ui-sans-serif, system-ui, sans-serif; font-size: 13px; }
+  .layout { display: grid; grid-template-columns: 300px 1fr; gap: 18px; }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 10px 30px #3a2a140d;
+  }
+  label { display: block; margin: 12px 0 6px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  input, textarea, select {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font: 15px/1.4 ui-sans-serif, system-ui, sans-serif;
+    color: var(--ink);
+  }
+  textarea { min-height: 84px; resize: vertical; }
+  button, .chip {
+    border: 0;
+    border-radius: 999px;
+    padding: 9px 14px;
+    font: 600 14px/1 ui-sans-serif, system-ui, sans-serif;
+    cursor: pointer;
+    background: #efe7db;
+    color: var(--ink);
+  }
+  button.primary { background: var(--accent); color: white; width: 100%; margin-top: 14px; padding: 12px; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 0 0 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .chip {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: #f6f1e8;
+    border: 1px solid var(--line);
+    text-align: left;
+  }
+  .chip span { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .chip b { font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .chip.active { background: var(--ink); border-color: var(--ink); color: #fffdf8; }
+  .chip.active span { color: #d9cbb8; }
+  .task {
+    display: grid;
+    grid-template-columns: 22px 1fr auto;
+    gap: 12px;
+    align-items: start;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .task:first-of-type { border-top: 0; padding-top: 0; }
+  .task.done .title { text-decoration: line-through; color: var(--muted); }
+  .title { font-size: 18px; }
+  .desc { margin: 4px 0 8px; color: var(--muted); font-family: ui-sans-serif, system-ui, sans-serif; font-size: 14px; }
+  .meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .badge { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .low { background: var(--low-bg); color: var(--low); }
+  .medium { background: var(--medium-bg); color: var(--medium); }
+  .high { background: var(--high-bg); color: var(--high); }
+  .row-actions { display: flex; align-items: center; gap: 8px; }
+  .row-actions select { width: auto; }
+  button.icon {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #f3ebe3;
+    color: #5c5148;
+  }
+  button.icon:hover { background: var(--high-bg); color: var(--high); }
+  .empty, .error {
+    padding: 28px 8px;
+    color: var(--muted);
+    font-family: ui-sans-serif, system-ui, sans-serif;
+  }
+  .error { color: var(--high); }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; }
+    h1 { font-size: 34px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Tasks</h1>
+      <p>Create work, set priority, and mark it done.</p>
+    </div>
+    <a class="api-link" href="/docs">API docs</a>
+  </header>
+  <div class="layout">
+    <form id="create-form" class="panel">
+      <h2 style="margin:0">New task</h2>
+      <label for="title">Title</label>
+      <input id="title" name="title" maxlength="200" required placeholder="What needs doing?">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" maxlength="2000" placeholder="Optional detail"></textarea>
+      <label for="priority">Priority</label>
+      <select id="priority" name="priority">
+        <option value="low">Low</option>
+        <option value="medium" selected>Medium</option>
+        <option value="high">High</option>
+      </select>
+      <button class="primary" type="submit">Add task</button>
+      <p id="form-error" class="error" hidden></p>
+    </form>
+    <section class="panel">
+      <div class="filters" role="tablist" aria-label="Filter tasks">
+        <button type="button" class="chip active" data-filter="all"><span>All</span><b id="count-all">0</b></button>
+        <button type="button" class="chip" data-filter="open"><span>Open</span><b id="count-open">0</b></button>
+        <button type="button" class="chip" data-filter="done"><span>Done</span><b id="count-done">0</b></button>
+      </div>
+      <div id="list"></div>
+    </section>
+  </div>
+</main>
+<script>
+const listEl = document.getElementById("list");
+const countAll = document.getElementById("count-all");
+const countOpen = document.getElementById("count-open");
+const countDone = document.getElementById("count-done");
+const formError = document.getElementById("form-error");
+let tasks = [];
+let filter = "all";
+
+async function api(path, options = {}) {
+  const response = await fetch(path, {
+    headers: { "Content-Type": "application/json" },
+    ...options,
+  });
+  if (response.status === 204) return null;
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = body.detail;
+    const message = typeof detail === "string" ? detail : "Request failed";
+    throw new Error(message);
+  }
+  return body;
+}
+
+function visibleTasks() {
+  if (filter === "open") return tasks.filter((task) => !task.completed);
+  if (filter === "done") return tasks.filter((task) => task.completed);
+  return tasks;
+}
+
+function render() {
+  const shown = visibleTasks();
+  const openCount = tasks.filter((task) => !task.completed).length;
+  const doneCount = tasks.filter((task) => task.completed).length;
+  countAll.textContent = String(tasks.length);
+  countOpen.textContent = String(openCount);
+  countDone.textContent = String(doneCount);
+  if (tasks.length === 0) {
+    listEl.innerHTML = `<div class="empty">No tasks yet. Add the first one on the left.</div>`;
+    return;
+  }
+  if (shown.length === 0) {
+    const message = filter === "done" ? "No done tasks yet." : "No open tasks.";
+    listEl.innerHTML = `<div class="empty">${message}</div>`;
+    return;
+  }
+  listEl.innerHTML = shown.map((task) => `
+    <article class="task ${task.completed ? "done" : ""}" data-id="${task.id}">
+      <input type="checkbox" aria-label="Mark ${escapeHtml(task.title)} ${task.completed ? "open" : "done"}" ${task.completed ? "checked" : ""} data-action="toggle">
+      <div>
+        <div class="title">${escapeHtml(task.title)}</div>
+        ${task.description ? `<div class="desc">${escapeHtml(task.description)}</div>` : ""}
+        <div class="meta"><span class="badge ${task.priority}">${task.priority}</span></div>
+      </div>
+      <div class="row-actions">
+        <select aria-label="Priority for ${escapeHtml(task.title)}" data-action="priority">
+          ${["low", "medium", "high"].map((value) => `<option value="${value}" ${value === task.priority ? "selected" : ""}>${value}</option>`).join("")}
+        </select>
+        <button type="button" class="icon" data-action="delete" aria-label="Delete ${escapeHtml(task.title)}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 3.5h6a1 1 0 0 1 1 1V6h3.25a.75.75 0 0 1 0 1.5h-.72l-.82 11.15A2.25 2.25 0 0 1 15.47 21H8.53a2.25 2.25 0 0 1-2.24-2.35L5.47 7.5h-.72a.75.75 0 0 1 0-1.5H8V4.5a1 1 0 0 1 1-1Zm1.25 2.5h3.5V5h-3.5v1Zm-3.2 1.5.8 10.9a.75.75 0 0 0 .75.78h6.8a.75.75 0 0 0 .75-.78l.8-10.9H7.05Zm3.2 2.25a.75.75 0 0 1 .75.75v6a.75.75 0 0 1-1.5 0v-6a.75.75 0 0 1 .75-.75Zm3.5 0a.75.75 0 0 1 .75.75v6a.75.75 0 0 1-1.5 0v-6a.75.75 0 0 1 .75-.75Z"/></svg></button>
+      </div>
+    </article>
+  `).join("");
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[char]));
+}
+
+async function load() {
+  try {
+    tasks = await api("/tasks");
+    render();
+  } catch (error) {
+    listEl.innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+    countAll.textContent = "–";
+    countOpen.textContent = "–";
+    countDone.textContent = "–";
+  }
+}
+
+document.getElementById("create-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  formError.hidden = true;
+  const button = form.querySelector("button");
+  button.disabled = true;
+  const payload = {
+    title: document.getElementById("title").value,
+    description: document.getElementById("description").value,
+    priority: document.getElementById("priority").value,
+  };
+  try {
+    await api("/tasks", { method: "POST", body: JSON.stringify(payload) });
+    form.reset();
+    document.getElementById("priority").value = "medium";
+    await load();
+  } catch (error) {
+    formError.hidden = false;
+    formError.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.querySelector(".filters").addEventListener("click", (event) => {
+  const chip = event.target.closest("[data-filter]");
+  if (!chip) return;
+  filter = chip.dataset.filter;
+  document.querySelectorAll(".chip").forEach((node) => node.classList.toggle("active", node === chip));
+  render();
+});
+
+listEl.addEventListener("change", async (event) => {
+  const article = event.target.closest(".task");
+  if (!article) return;
+  const id = article.dataset.id;
+  try {
+    if (event.target.dataset.action === "toggle") {
+      await api(`/tasks/${id}`, { method: "PATCH", body: JSON.stringify({ completed: event.target.checked }) });
+    }
+    if (event.target.dataset.action === "priority") {
+      await api(`/tasks/${id}/priority`, { method: "PATCH", body: JSON.stringify({ priority: event.target.value }) });
+    }
+    await load();
+  } catch (error) {
+    listEl.insertAdjacentHTML("afterbegin", `<div class="error">${escapeHtml(error.message)}</div>`);
+    await load();
+  }
+});
+
+listEl.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-action='delete']");
+  if (!button) return;
+  const article = button.closest(".task");
+  button.disabled = true;
+  try {
+    await api(`/tasks/${article.dataset.id}`, { method: "DELETE" });
+    await load();
+  } catch (error) {
+    button.disabled = false;
+    listEl.insertAdjacentHTML("afterbegin", `<div class="error">${escapeHtml(error.message)}</div>`);
+  }
+});
+
+load();
+</script>
+</body>
+</html>

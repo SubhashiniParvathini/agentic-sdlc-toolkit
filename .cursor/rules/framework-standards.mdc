@@ -1,0 +1,11 @@
+---
+description: Keep project state consistent across the generator, orchestrator and project checkpoints.
+alwaysApply: true
+---
+
+# Project state
+
+- When changing the `state.json` format, update `scripts/new_project.py` and `.github/agents/sdlc-orchestrator.agent.md` together. Verify the format with a freshly generated project, not just existing examples.
+- Use `orchestrator/workflow.json` as the source of phase IDs and names. Keep each `phase_states["<id>"].stage_name`, `current_phase_name` and `last_completed_phase_name` aligned with its ID on every write.
+- Before any phase is complete, use `last_completed_phase: 0` and `last_completed_phase_name: null`.
+- Preserve existing progress, approvals and event history when adding fields to older checkpoints.

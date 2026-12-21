@@ -1,0 +1,15 @@
+{
+  "project_id": "todo-list",
+  "project_name": "To-do list",
+  "description": "To-do list application. Priority was added from the requirement in intake/requirement.md.",
+  "requirement_source": "intake/requirement.md",
+  "application_path": "app",
+  "target_stack": {
+    "status": "existing",
+    "language": "Python",
+    "backend": "FastAPI",
+    "database": "SQLite",
+    "frontend": "static page served by the API"
+  },
+  "created_at": "2026-12-14T00:00:00Z"
+}

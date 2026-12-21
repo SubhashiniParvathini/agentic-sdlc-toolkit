@@ -1,0 +1,123 @@
+{
+  "workflow": "agentic-sdlc",
+  "project_id": "leave-tracker",
+  "project_name": "Leave tracker",
+  "status": "awaiting_approval",
+  "current_phase": 4,
+  "current_phase_name": "implementation-planning",
+  "last_completed_phase": 3,
+  "last_completed_phase_name": "design-review",
+  "approved_phases": [1, 2, 3],
+  "rejected_phases": [],
+  "phase_states": {
+    "1": {
+      "stage_name": "requirements",
+      "status": "approved",
+      "attempts": 1,
+      "updated_at": "2026-12-18T18:15:00+00:00",
+      "artifact": "artifacts/requirements.md"
+    },
+    "2": {
+      "stage_name": "architecture",
+      "status": "approved",
+      "attempts": 1,
+      "updated_at": "2026-12-18T18:20:00+00:00",
+      "artifact": "artifacts/architecture.md"
+    },
+    "3": {
+      "stage_name": "design-review",
+      "status": "approved",
+      "attempts": 1,
+      "updated_at": "2026-12-18T18:25:00+00:00",
+      "artifact": "artifacts/design-review.md"
+    },
+    "4": {
+      "stage_name": "implementation-planning",
+      "status": "awaiting_approval",
+      "attempts": 1,
+      "updated_at": "2026-12-18T18:26:00+00:00",
+      "artifact": "artifacts/impl-plan.md"
+    },
+    "5": {
+      "stage_name": "implementation",
+      "status": "blocked",
+      "attempts": 0,
+      "updated_at": null
+    },
+    "6": {
+      "stage_name": "code-review",
+      "status": "blocked",
+      "attempts": 0,
+      "updated_at": null
+    },
+    "7": {
+      "stage_name": "verification",
+      "status": "blocked",
+      "attempts": 0,
+      "updated_at": null
+    },
+    "8": {
+      "stage_name": "pull-request",
+      "status": "blocked",
+      "attempts": 0,
+      "updated_at": null
+    }
+  },
+  "events": [
+    {
+      "at": "2026-12-18T18:01:06.015663+00:00",
+      "type": "project_created",
+      "message": "Workspace initialized from the local requirement."
+    },
+    {
+      "at": "2026-12-18T18:05:00+00:00",
+      "type": "phase_submitted",
+      "phase": 1,
+      "message": "Requirements agent wrote artifacts/requirements.md and artifacts/clarification-log.md. Waiting for approval."
+    },
+    {
+      "at": "2026-12-18T18:10:00+00:00",
+      "type": "clarifications_answered",
+      "phase": 1,
+      "message": "Reason max 100 characters. Approved and rejected requests stay and cannot be deleted. Status filters narrow the full list."
+    },
+    {
+      "at": "2026-12-18T18:15:00+00:00",
+      "type": "human_approved",
+      "phase": 1,
+      "message": "Human approved the requirements."
+    },
+    {
+      "at": "2026-12-18T18:16:00+00:00",
+      "type": "phase_submitted",
+      "phase": 2,
+      "message": "Architecture agent wrote artifacts/architecture.md. Waiting for approval before any code."
+    },
+    {
+      "at": "2026-12-18T18:20:00+00:00",
+      "type": "human_approved",
+      "phase": 2,
+      "message": "Human approved the architecture, including the Python page and SQLite file."
+    },
+    {
+      "at": "2026-12-18T18:21:00+00:00",
+      "type": "phase_submitted",
+      "phase": 3,
+      "message": "Design review found no blocking issues. Waiting for approval."
+    },
+    {
+      "at": "2026-12-18T18:25:00+00:00",
+      "type": "human_approved",
+      "phase": 3,
+      "message": "Human approved the design review."
+    },
+    {
+      "at": "2026-12-18T18:26:00+00:00",
+      "type": "phase_submitted",
+      "phase": 4,
+      "message": "Planning agent wrote artifacts/impl-plan.md. Waiting for approval before implementation."
+    }
+  ],
+  "artifacts": ["requirements.md", "clarification-log.md", "architecture.md", "design-review.md", "impl-plan.md"],
+  "execution_mode": "copilot_agent_execution_pending"
+}
