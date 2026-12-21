@@ -2,7 +2,7 @@
 
 - **Project:** leave-tracker
 - **Date:** 2026-12-18
-- **Status:** awaiting approval
+- **Status:** answered; incorporated into the approved requirements
 - **Source:** `projects/leave-tracker/intake/requirement.md`
 
 | ID | Question | Decision | Status |

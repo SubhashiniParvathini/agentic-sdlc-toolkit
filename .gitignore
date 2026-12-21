@@ -3,7 +3,8 @@
 __pycache__/
 .pytest_cache/
 *.py[cod]
-projects/*/app/tasks.db
-projects/*/app/leave.db
+projects/.port-allocation.lock
+projects/*/app/*.db
+projects/*/app/*.db-*
 playwright-report/
 test-results/

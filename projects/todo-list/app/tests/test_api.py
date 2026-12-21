@@ -1,8 +1,11 @@
+from importlib import import_module
+
 from fastapi.testclient import TestClient
+
+task_app = import_module("projects.todo-list.app.app")
 
 
 def test_home_page_serves_task_ui(tmp_path, monkeypatch):
-    import app as task_app
     monkeypatch.setattr(task_app, "DB_PATH", tmp_path / "test.db")
     task_app.init_db()
     client = TestClient(task_app.app)
@@ -13,7 +16,6 @@ def test_home_page_serves_task_ui(tmp_path, monkeypatch):
 
 
 def test_task_crud(tmp_path, monkeypatch):
-    import app as task_app
     monkeypatch.setattr(task_app, "DB_PATH", tmp_path / "test.db")
     task_app.init_db()
     client = TestClient(task_app.app)
@@ -38,7 +40,6 @@ def test_task_crud(tmp_path, monkeypatch):
 
 
 def test_task_priority_defaults_and_can_be_updated(tmp_path, monkeypatch):
-    import app as task_app
     monkeypatch.setattr(task_app, "DB_PATH", tmp_path / "priority.db")
     task_app.init_db()
     client = TestClient(task_app.app)
@@ -57,7 +58,6 @@ def test_task_priority_defaults_and_can_be_updated(tmp_path, monkeypatch):
 
 
 def test_priority_update_missing_task_returns_404(tmp_path, monkeypatch):
-    import app as task_app
     monkeypatch.setattr(task_app, "DB_PATH", tmp_path / "missing.db")
     task_app.init_db()
     client = TestClient(task_app.app)

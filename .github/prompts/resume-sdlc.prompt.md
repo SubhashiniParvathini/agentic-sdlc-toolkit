@@ -1,3 +1,9 @@
-Resume the Agentic SDLC workflow for project [PROJECT_ID].
+---
+description: Continue an existing project from its saved checkpoint.
+agent: 'SDLC Orchestrator'
+argument-hint: '<project-id>'
+---
 
-Read `projects/[PROJECT_ID]/project.json`, `projects/[PROJECT_ID]/state.json`, its intake requirement, all approved artifacts, and the current application workspace. Verify checkpoint/artifact consistency. Continue from the next unapproved phase only. Do not rely on chat history or rerun completed phases without a justified reset. Enforce the 3-attempt cap and human approval after every phase. Do not perform external writes without explicit approval.
+Resume the given project ID in guided mode using the [orchestrator](../agents/sdlc-orchestrator.agent.md). Never create a project here. If no ID was supplied, list projects with `run.py status` and ask which to resume.
+
+Check saved progress first. A resume request is not approval. Continue an interrupted attempt, show an outstanding decision, or start the next ready phase as appropriate. Do not replay approved phases.

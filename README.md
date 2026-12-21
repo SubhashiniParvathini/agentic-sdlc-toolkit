@@ -1,81 +1,82 @@
 # Agentic SDLC
 
-The agents are generic. Each requirement becomes its own folder under `projects/`. The folder name comes from the name you give the requirement. Inside that folder are the requirement, the agent write-ups, and the application.
+Run an example locally or [build a new app from a requirement](#3-create-a-new-app).
 
-`projects/todo-list/` is the finished example. It is a to-do list, not a template the next requirement must copy.
+## 1. Open the project
 
-## How to start a new application
-
-1. Write the requirement in a Markdown file anywhere, for example `my-requirement.md`.
-2. From the repository root, create the project folder. The name you pass is the folder name:
+Install [Python](https://www.python.org/downloads/) (3.11 recommended). Already cloned? Open a terminal in the folder containing this README. Otherwise, install [Git](https://git-scm.com/downloads) and run:
 
 ```bash
-# Create projects/leave-tracker/ from that requirement. Does not write application code yet.
-python scripts/new_project.py --name "Leave tracker" --requirement my-requirement.md
+git clone https://github.com/SubhashiniParvathini/agentic-sdlc-toolkit.git
+cd agentic-sdlc-toolkit
 ```
 
-That creates:
+## 2. Run an example
+
+Run **one command** from the repository root. If prompted, enter `y` to install missing dependencies. No Copilot or virtual environment is required by the toolkit.
+
+| App | Windows (PowerShell) | Mac (Terminal) | Open |
+|---|---|---|---|
+| To-do list | `py -3 run.py todo-list` | `python3 run.py todo-list` | [Port 8000](http://127.0.0.1:8000/) |
+| Leave tracker | `py -3 run.py leave-tracker` | `python3 run.py leave-tracker` | [Port 8001](http://127.0.0.1:8001/) |
+
+Keep the terminal open. Use a second terminal for the other app. Press **Ctrl+C** to stop. Each laptop starts with its own empty SQLite databases.
+
+**Ports are automatic.** New web apps get `8002`, `8003`, and so on, skipping busy ports and those saved by other projects. If a saved port is busy, press **Enter** to accept a temporary port. Open the URL printed in the terminal.
+
+<details>
+<summary>Python command not found or installation blocked?</summary>
+
+- **Windows:** If `py` isn't available, try `python --version`. If it shows Python 3, replace `py -3` with `python`.
+- **Mac:** If `pip` reports `externally-managed-environment`, run `python3 -m venv .venv` once. Run `source .venv/bin/activate` in each terminal before using the Mac commands.
+
+</details>
+
+## 3. Create a new app
+
+Write your requirement in a Markdown file or use [my-requirement.md](my-requirement.md). Open this repository in VS Code. In **GitHub Copilot Chat**, select **[SDLC Orchestrator](.github/agents/sdlc-orchestrator.agent.md)** and send:
 
 ```text
-projects/leave-tracker/
-  intake/requirement.md
-  artifacts/
-  app/
-  project.json
-  state.json
+/start-sdlc Leave Tracker Demo using my-requirement.md
 ```
 
-3. In Copilot Agent Mode, select the SDLC Orchestrator and tell it to run `projects/leave-tracker/intake/requirement.md`.
-4. The eight agents then work only inside `projects/leave-tracker/`. They run the phases below, one at a time. You approve each phase before the next one starts.
-5. Saving a change to the requirement file does not start the agents. Run the orchestrator again for that same folder when you want them to continue.
+This creates `projects/leave-tracker-demo/`, copies the requirement and starts phase 1. Use a unique name for each new app.
 
-## The eight phases
+## 4. Review, resume or check progress
 
-Phase 1 is requirements. The Requirements agent reads `intake/requirement.md`, turns it into testable requirements, and asks any question that would change the page. For the leave tracker that file is `projects/leave-tracker/artifacts/requirements.md`. The `app/` folder stays empty. Nothing is coded until you approve this phase.
+Reply **approve**, **reject** or **revise** followed by your feedback. Guided runs pause after planning so you can continue here or in a new chat.
 
-The same stop happens after every phase. Reply **approve** to start the next one.
+- `/status` — show all projects without changing them.
+- `/status leave-tracker` — check one project and see what to do next.
+- `/resume-sdlc leave-tracker` — continue from saved progress.
 
-| Phase | What it does | File it writes |
+<details>
+<summary>Prefer to run one phase at a time? Show all eight prompts.</summary>
+
+Instead of the guided run, paste **one** [phase prompt](.github/prompts/run-phase.prompt.md) into **Copilot Chat**, not the terminal. Replace `leave-tracker-demo` with your folder name under `projects/`.
+
+| Phase | Copilot Chat prompt | What to review in `artifacts/` |
 |---|---|---|
-| 1. Requirements | Turns the requirement into testable requirements. | `artifacts/requirements.md` |
-| 2. Architecture | Chooses the structure and technology. Still no code. | `artifacts/architecture.md` |
-| 3. Design review | Checks that design before coding starts. | `artifacts/design-review.md` |
-| 4. Planning | Splits the work into small tasks. | `artifacts/impl-plan.md` |
-| 5. Implementation | Writes the application and its tests in `app/`. | `artifacts/implementation-report.md` |
-| 6. Code review | Reviews that code. | `artifacts/code-review.md` |
-| 7. Verification | Writes manual tests and automation source. | `artifacts/verification-report.md` |
-| 8. Pull request | Writes the pull-request description. | `artifacts/pr-description.md` |
+| 1. Requirements | `/run-phase leave-tracker-demo 1` | Testable requirements in `requirements.md` |
+| 2. Architecture | `/run-phase leave-tracker-demo 2` | Technology and structure in `architecture.md` |
+| 3. Design review | `/run-phase leave-tracker-demo 3` | Design findings in `design-review.md` |
+| 4. Planning | `/run-phase leave-tracker-demo 4` | Implementation tasks in `impl-plan.md` |
+| 5. Implementation | `/run-phase leave-tracker-demo 5` | Code and test summary in `implementation-report.md` |
+| 6. Code review | `/run-phase leave-tracker-demo 6` | Code findings in `code-review.md` |
+| 7. Verification | `/run-phase leave-tracker-demo 7` | Manual cases and automation coverage in `verification-report.md` |
+| 8. Pull request | `/run-phase leave-tracker-demo 8` | Local PR draft in `pr-description.md` |
 
-Application code is written in phase 5, inside `projects/<name>/app/`. Phases 1 through 4 only write files in `artifacts/`.
+In this mode, **approve** saves progress and stops. Send the next prompt when ready. You cannot skip approvals.
 
-## Commands for the to-do list
+</details>
 
-Run these from the repository root.
+## 5. Run tests
 
-```bash
-# Install the to-do list libraries.
-python -m pip install -r projects/todo-list/app/requirements.txt
+| Terminal | All configured apps | One app |
+|---|---|---|
+| Windows | `py -3 run.py test` | `py -3 run.py test leave-tracker` |
+| Mac | `python3 run.py test` | `python3 run.py test leave-tracker` |
 
-# Start the to-do list. Open http://127.0.0.1:8000/
-cd projects/todo-list/app && python -m uvicorn app:app --reload --port 8000
+These commands run each app's tests separately, not Playwright. Replace `test` with `status` to see progress without Copilot.
 
-# Install pytest, then run the to-do list tests.
-python -m pip install -r projects/todo-list/app/requirements-dev.txt
-python -m pytest -q projects/todo-list/app/tests
-
-# Read the tasks saved in the local database. completed is 0 for open and 1 for done.
-sqlite3 projects/todo-list/app/tasks.db "SELECT id, title, description, completed, priority FROM tasks;"
-```
-
-The to-do page is http://127.0.0.1:8000/. The API reference is http://127.0.0.1:8000/docs.
-
-## What sits in the to-do list folder
-
-| Piece | Where |
-|---|---|
-| Requirement | `projects/todo-list/intake/requirement.md` |
-| Agent write-ups | `projects/todo-list/artifacts/` |
-| Application | `projects/todo-list/app/` |
-| Checkpoint | `projects/todo-list/state.json` |
-
-How to explain a run: `docs/FRAMEWORK_EXPLANATION.md`.
+[Framework guide: manual setup, local data and how the agents work](docs/FRAMEWORK_EXPLANATION.md)
