@@ -3,8 +3,8 @@
 - **Project:** leave-tracker
 - **Sources:** approved requirements, architecture, design review, implementation plan, implementation report, code review, and verification report
 - **Date:** 2026-12-23
-- **Status:** awaiting approval
-- **Approver:** PENDING
+- **Status:** approved
+- **Approver:** human, 2026-12-22
 - **Branch:** `local` (`origin/local`)
 - **Base:** `origin/main`
 - **Remote pull request:** opened from `local` into `main`
