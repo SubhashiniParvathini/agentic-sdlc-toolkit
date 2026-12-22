@@ -19,6 +19,7 @@ Choose one command from the repository root. You don't need Copilot. If prompted
 |---|---|---|
 | Check Python | `py -3 --version` | `python3 --version` |
 | Show project progress | `py -3 run.py status` | `python3 run.py status` |
+| Check one project | `py -3 run.py status leave-tracker` | `python3 run.py status leave-tracker` |
 | Start [To-do list](http://127.0.0.1:8000/) | `py -3 run.py todo-list` | `python3 run.py todo-list` |
 | Start [Leave tracker](http://127.0.0.1:8001/) | `py -3 run.py leave-tracker` | `python3 run.py leave-tracker` |
 | Test all configured apps | `py -3 run.py test` | `python3 run.py test` |
@@ -26,7 +27,7 @@ Choose one command from the repository root. You don't need Copilot. If prompted
 
 **Open the URL printed in the terminal.** If the usual port is busy, press **Enter** to use a temporary one. Keep the terminal open, use a second terminal for another app, and press **Ctrl+C** to stop.
 
-For another project, use its folder name under `projects/` in place of `leave-tracker`. You can also add the name after `status` to check just that project.
+For another project, use its folder name under `projects/` in place of `leave-tracker`.
 
 If Windows can't find `py`, try `python` in place of `py -3`. If package installation is blocked, use the [optional virtual environment](docs/FRAMEWORK_EXPLANATION.md#optional-virtual-environment).
 
