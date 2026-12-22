@@ -1,8 +1,8 @@
 # Agentic SDLC
 
-Run an example locally or [build a new app from a requirement](#3-create-a-new-app).
+Run an example with Python or [build a new app with GitHub Copilot](#build-an-app-in-copilot-chat). For a file-by-file explanation, see the [framework guide](docs/FRAMEWORK_EXPLANATION.md).
 
-## 1. Open the project
+## Open the project
 
 Install [Python](https://www.python.org/downloads/) (3.11 recommended). Already cloned? Open a terminal in the folder containing this README. Otherwise, install [Git](https://git-scm.com/downloads) and run:
 
@@ -11,72 +11,41 @@ git clone https://github.com/SubhashiniParvathini/agentic-sdlc-toolkit.git
 cd agentic-sdlc-toolkit
 ```
 
-## 2. Run an example
+## Run an app or check progress
 
-Run **one command** from the repository root. If prompted, enter `y` to install missing dependencies. No Copilot or virtual environment is required by the toolkit.
+Choose one command from the repository root. You don't need Copilot. If prompted, enter `y` to install missing packages.
 
-| App | Windows (PowerShell) | Mac (Terminal) | Open |
-|---|---|---|---|
-| To-do list | `py -3 run.py todo-list` | `python3 run.py todo-list` | [Port 8000](http://127.0.0.1:8000/) |
-| Leave tracker | `py -3 run.py leave-tracker` | `python3 run.py leave-tracker` | [Port 8001](http://127.0.0.1:8001/) |
+| Task | Windows (PowerShell) | Mac (Terminal) |
+|---|---|---|
+| Check Python | `py -3 --version` | `python3 --version` |
+| Show project progress | `py -3 run.py status` | `python3 run.py status` |
+| Start [To-do list](http://127.0.0.1:8000/) | `py -3 run.py todo-list` | `python3 run.py todo-list` |
+| Start [Leave tracker](http://127.0.0.1:8001/) | `py -3 run.py leave-tracker` | `python3 run.py leave-tracker` |
+| Test all configured apps | `py -3 run.py test` | `python3 run.py test` |
+| Test one app | `py -3 run.py test leave-tracker` | `python3 run.py test leave-tracker` |
 
-Keep the terminal open. Use a second terminal for the other app. Press **Ctrl+C** to stop. Each laptop starts with its own empty SQLite databases.
+**Open the URL printed in the terminal.** If the usual port is busy, press **Enter** to use a temporary one. Keep the terminal open, use a second terminal for another app, and press **Ctrl+C** to stop.
 
-**Ports are automatic.** New web apps get `8002`, `8003`, and so on, skipping busy ports and those saved by other projects. If a saved port is busy, press **Enter** to accept a temporary port. Open the URL printed in the terminal.
+For another project, use its folder name under `projects/` in place of `leave-tracker`. You can also add the name after `status` to check just that project.
 
-<details>
-<summary>Python command not found or installation blocked?</summary>
+If Windows can't find `py`, try `python` in place of `py -3`. If package installation is blocked, use the [optional virtual environment](docs/FRAMEWORK_EXPLANATION.md#optional-virtual-environment).
 
-- **Windows:** If `py` isn't available, try `python --version`. If it shows Python 3, replace `py -3` with `python`.
-- **Mac:** If `pip` reports `externally-managed-environment`, run `python3 -m venv .venv` once. Run `source .venv/bin/activate` in each terminal before using the Mac commands.
+## Build an app in Copilot Chat
 
-</details>
+Open the repository in VS Code. In **GitHub Copilot Chat**, select **[SDLC Orchestrator](.github/agents/sdlc-orchestrator.agent.md)**. Send these prompts in chat, not the terminal.
 
-## 3. Create a new app
-
-Write your requirement in a Markdown file or use [my-requirement.md](my-requirement.md). Open this repository in VS Code. In **GitHub Copilot Chat**, select **[SDLC Orchestrator](.github/agents/sdlc-orchestrator.agent.md)** and send:
+**New project:** Use the sample [my-requirement.md](my-requirement.md) or supply your own Markdown file. Choose a unique project name.
 
 ```text
 /start-sdlc Leave Tracker Demo using my-requirement.md
 ```
 
-This creates `projects/leave-tracker-demo/`, copies the requirement and starts phase 1. Use a unique name for each new app.
+This creates `projects/leave-tracker-demo/` and starts phase 1. Review each result and reply `approve`, `revise` followed by your feedback, or `reject`. The guided workflow pauses after planning.
 
-## 4. Review, resume or check progress
-
-Reply **approve**, **reject** or **revise** followed by your feedback. Guided runs pause after planning so you can continue here or in a new chat.
+**Existing project:**
 
 - `/status` — show all projects without changing them.
 - `/status leave-tracker` — check one project and see what to do next.
 - `/resume-sdlc leave-tracker` — continue from saved progress.
 
-<details>
-<summary>Prefer to run one phase at a time? Show all eight prompts.</summary>
-
-Instead of the guided run, paste **one** [phase prompt](.github/prompts/run-phase.prompt.md) into **Copilot Chat**, not the terminal. Replace `leave-tracker-demo` with your folder name under `projects/`.
-
-| Phase | Copilot Chat prompt | What to review in `artifacts/` |
-|---|---|---|
-| 1. Requirements | `/run-phase leave-tracker-demo 1` | Testable requirements in `requirements.md` |
-| 2. Architecture | `/run-phase leave-tracker-demo 2` | Technology and structure in `architecture.md` |
-| 3. Design review | `/run-phase leave-tracker-demo 3` | Design findings in `design-review.md` |
-| 4. Planning | `/run-phase leave-tracker-demo 4` | Implementation tasks in `impl-plan.md` |
-| 5. Implementation | `/run-phase leave-tracker-demo 5` | Code and test summary in `implementation-report.md` |
-| 6. Code review | `/run-phase leave-tracker-demo 6` | Code findings in `code-review.md` |
-| 7. Verification | `/run-phase leave-tracker-demo 7` | Manual cases and automation coverage in `verification-report.md` |
-| 8. Pull request | `/run-phase leave-tracker-demo 8` | Local PR draft in `pr-description.md` |
-
-In this mode, **approve** saves progress and stops. Send the next prompt when ready. You cannot skip approvals.
-
-</details>
-
-## 5. Run tests
-
-| Terminal | All configured apps | One app |
-|---|---|---|
-| Windows | `py -3 run.py test` | `py -3 run.py test leave-tracker` |
-| Mac | `python3 run.py test` | `python3 run.py test leave-tracker` |
-
-These commands run each app's tests separately, not Playwright. Replace `test` with `status` to see progress without Copilot.
-
-[Framework guide: manual setup, local data and how the agents work](docs/FRAMEWORK_EXPLANATION.md)
+[All eight phase prompts](docs/FRAMEWORK_EXPLANATION.md#run-one-phase-at-a-time) · [Framework tests](docs/FRAMEWORK_EXPLANATION.md#what-the-tests-cover) · [Git workflow](docs/FRAMEWORK_EXPLANATION.md#work-on-local-and-publish-through-main)
