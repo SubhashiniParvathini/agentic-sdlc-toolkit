@@ -59,6 +59,14 @@ def test_ac02_blank_name_and_long_reason_are_not_saved(tmp_path, monkeypatch):
     assert client.get("/requests").json() == []
 
 
+def test_reason_of_100_characters_is_saved(tmp_path, monkeypatch):
+    client, _ = client_for(tmp_path, monkeypatch)
+    reason = "x" * 100
+    response = create(client, reason=reason)
+    assert response.status_code == 201
+    assert response.json()["reason"] == reason
+
+
 def test_ac03_end_date_before_start_is_not_saved(tmp_path, monkeypatch):
     client, _ = client_for(tmp_path, monkeypatch)
     response = create(client, start_date="2026-06-05", end_date="2026-06-01")
