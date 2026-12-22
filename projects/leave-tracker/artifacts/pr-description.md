@@ -24,7 +24,7 @@ Adds a single-page leave tracker so a person can record a request, filter it by 
 - Add API tests, manual cases MT-001 through MT-011, Gherkin scenarios, and Playwright source.
 - Record the SDLC reports for requirements through verification.
 
-Uncommitted files that belong with this draft:
+Files in this change:
 
 - `projects/leave-tracker/app/tests/test_api.py`
 - `projects/leave-tracker/app/manual-tests/manual-test-cases.md`
