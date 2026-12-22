@@ -2,12 +2,20 @@
   "workflow": "agentic-sdlc",
   "project_id": "leave-tracker",
   "project_name": "Leave tracker",
-  "status": "in_progress",
-  "current_phase": 5,
-  "current_phase_name": "implementation",
-  "last_completed_phase": 4,
-  "last_completed_phase_name": "implementation-planning",
-  "approved_phases": [1, 2, 3, 4],
+  "status": "awaiting_approval",
+  "current_phase": 8,
+  "current_phase_name": "pull-request",
+  "last_completed_phase": 7,
+  "last_completed_phase_name": "verification",
+  "approved_phases": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
   "rejected_phases": [],
   "phase_states": {
     "1": {
@@ -40,27 +48,31 @@
     },
     "5": {
       "stage_name": "implementation",
-      "status": "in_progress",
+      "status": "approved",
       "attempts": 1,
-      "updated_at": "2026-12-21T08:11:25+00:00"
+      "updated_at": "2026-12-22T18:31:45.556699+00:00",
+      "artifact": "artifacts/implementation-report.md"
     },
     "6": {
       "stage_name": "code-review",
-      "status": "blocked",
-      "attempts": 0,
-      "updated_at": null
+      "status": "approved",
+      "attempts": 1,
+      "updated_at": "2026-12-22T18:32:54.964507+00:00",
+      "artifact": "artifacts/code-review.md"
     },
     "7": {
       "stage_name": "verification",
-      "status": "blocked",
-      "attempts": 0,
-      "updated_at": null
+      "status": "approved",
+      "attempts": 1,
+      "updated_at": "2026-12-22T18:34:18.312551+00:00",
+      "artifact": "artifacts/verification-report.md"
     },
     "8": {
       "stage_name": "pull-request",
-      "status": "blocked",
-      "attempts": 0,
-      "updated_at": null
+      "status": "awaiting_approval",
+      "attempts": 1,
+      "updated_at": "2026-12-22T18:34:44.365418+00:00",
+      "artifact": "artifacts/pr-description.md"
     }
   },
   "events": [
@@ -131,7 +143,97 @@
       "phase": 5,
       "attempt": 1,
       "message": "Implementation was interrupted. Code and tests exist; the implementation report and approval are still pending."
+    },
+    {
+      "at": "2026-12-22T18:30:31.220118+00:00",
+      "type": "phase_submitted",
+      "phase": 5,
+      "attempt": 1,
+      "artifact": "artifacts/implementation-report.md",
+      "message": "Implementation agent finished the interrupted attempt and wrote artifacts/implementation-report.md. Waiting for approval."
+    },
+    {
+      "at": "2026-12-22T18:31:45.556699+00:00",
+      "type": "human_approved",
+      "phase": 5,
+      "attempt": 1,
+      "artifact": "artifacts/implementation-report.md",
+      "message": "Human approved the implementation report."
+    },
+    {
+      "at": "2026-12-22T18:31:49.317662+00:00",
+      "type": "phase_started",
+      "phase": 6,
+      "attempt": 1,
+      "artifact": "artifacts/code-review.md",
+      "message": "Code review started."
+    },
+    {
+      "at": "2026-12-22T18:32:33.784120+00:00",
+      "type": "phase_submitted",
+      "phase": 6,
+      "attempt": 1,
+      "artifact": "artifacts/code-review.md",
+      "message": "Code review agent wrote artifacts/code-review.md. No blocking findings. Waiting for approval."
+    },
+    {
+      "at": "2026-12-22T18:32:54.964507+00:00",
+      "type": "human_approved",
+      "phase": 6,
+      "attempt": 1,
+      "artifact": "artifacts/code-review.md",
+      "message": "Human approved the code review."
+    },
+    {
+      "at": "2026-12-22T18:33:19.974514+00:00",
+      "type": "phase_started",
+      "phase": 7,
+      "attempt": 1,
+      "artifact": "artifacts/verification-report.md",
+      "message": "Verification started."
+    },
+    {
+      "at": "2026-12-22T18:33:50.856802+00:00",
+      "type": "phase_submitted",
+      "phase": 7,
+      "attempt": 1,
+      "artifact": "artifacts/verification-report.md",
+      "message": "Verification agent wrote artifacts/verification-report.md. Default tests passed. Playwright source was not executed. Waiting for approval."
+    },
+    {
+      "at": "2026-12-22T18:34:18.312551+00:00",
+      "type": "human_approved",
+      "phase": 7,
+      "attempt": 1,
+      "artifact": "artifacts/verification-report.md",
+      "message": "Human approved the verification report."
+    },
+    {
+      "at": "2026-12-22T18:34:22.623981+00:00",
+      "type": "phase_started",
+      "phase": 8,
+      "attempt": 1,
+      "artifact": "artifacts/pr-description.md",
+      "message": "Pull request draft started."
+    },
+    {
+      "at": "2026-12-22T18:34:44.365418+00:00",
+      "type": "phase_submitted",
+      "phase": 8,
+      "attempt": 1,
+      "artifact": "artifacts/pr-description.md",
+      "message": "PR agent wrote artifacts/pr-description.md. Local draft only. Waiting for approval."
     }
   ],
-  "artifacts": ["requirements.md", "clarification-log.md", "architecture.md", "design-review.md", "impl-plan.md"]
+  "artifacts": [
+    "requirements.md",
+    "clarification-log.md",
+    "architecture.md",
+    "design-review.md",
+    "impl-plan.md",
+    "implementation-report.md",
+    "code-review.md",
+    "verification-report.md",
+    "pr-description.md"
+  ]
 }
