@@ -48,6 +48,6 @@ The terminal create command leaves phase 1 ready. Run the start row next with th
 
 Open the repository in VS Code. In **GitHub Copilot Chat**, select **[SDLC Orchestrator](.github/agents/sdlc-orchestrator.agent.md)** and say a phrase from the tables above.
 
-Review each result and reply `approve`, `revise` followed by your feedback, or `reject`. The guided workflow pauses after planning.
+Review each result and reply `approve`, `revise` followed by your feedback, or `reject`. The guided workflow pauses after planning. Approving the last phase opens the pull request into `main`.
 
 [All eight phase prompts](docs/FRAMEWORK_EXPLANATION.md#run-one-phase-at-a-time) · [Framework tests](docs/FRAMEWORK_EXPLANATION.md#what-the-tests-cover) · [Git workflow](docs/FRAMEWORK_EXPLANATION.md#work-on-local-and-publish-through-main)

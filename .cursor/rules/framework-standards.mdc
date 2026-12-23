@@ -13,3 +13,4 @@ alwaysApply: true
 - For web apps use `{port}` in `runtime.run` and let `scripts/ports.py` assign the port. Keep saved assignments stable and startup alternatives temporary. Do not allocate a port for a non-server app.
 - Remove obsolete code, files and duplicate instructions when replacing a workflow. Keep user data and project history, and check references before deleting anything.
 - Keep plain-language command phrases and their argument lists in `commands.json`. The Cursor rule runs that map; do not copy the command list into another rule.
+- Approving the final phase opens a pull request from the current branch into `main`. Commit and push that project's unpublished files first. Leave unrelated files unstaged. Merging remains a separate request.

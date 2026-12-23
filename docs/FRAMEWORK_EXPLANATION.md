@@ -51,7 +51,7 @@ The [SDLC Orchestrator](../.github/agents/sdlc-orchestrator.agent.md) checks the
 | `/run-phase leave-tracker-demo 5` | [Implementation](../.github/agents/implementation.agent.md) writes code and tests, then records actual results. | `implementation-report.md` |
 | `/run-phase leave-tracker-demo 6` | [Code Review](../.github/agents/code-review.agent.md) compares the changes with the approved requirements and design. | `code-review.md` |
 | `/run-phase leave-tracker-demo 7` | [Verification](../.github/agents/verification.agent.md) maps acceptance criteria to manual cases and automation. | `verification-report.md` |
-| `/run-phase leave-tracker-demo 8` | [PR](../.github/agents/pr.agent.md) drafts a pull request with test evidence and limitations. It does not publish it. | `pr-description.md` |
+| `/run-phase leave-tracker-demo 8` | [PR](../.github/agents/pr.agent.md) drafts a pull request with test evidence and limitations. Approving it opens the pull request. | `pr-description.md` |
 
 ## Where Copilot gets its instructions
 

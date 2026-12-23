@@ -2,16 +2,20 @@
   "workflow": "agentic-sdlc",
   "project_id": "leave-tracker",
   "project_name": "Leave tracker",
-  "status": "paused",
-  "current_phase": 5,
-  "current_phase_name": "implementation",
-  "last_completed_phase": 4,
-  "last_completed_phase_name": "implementation-planning",
+  "status": "completed",
+  "current_phase": 8,
+  "current_phase_name": "pull-request",
+  "last_completed_phase": 8,
+  "last_completed_phase_name": "pull-request",
   "approved_phases": [
     1,
     2,
     3,
-    4
+    4,
+    5,
+    6,
+    7,
+    8
   ],
   "rejected_phases": [],
   "phase_states": {
@@ -45,27 +49,31 @@
     },
     "5": {
       "stage_name": "implementation",
-      "status": "ready",
-      "attempts": 0,
-      "updated_at": "2026-12-23T04:35:52.785449+00:00"
+      "status": "approved",
+      "attempts": 1,
+      "updated_at": "2026-12-23T07:27:38.172370+00:00",
+      "artifact": "artifacts/implementation-report.md"
     },
     "6": {
       "stage_name": "code-review",
-      "status": "blocked",
-      "attempts": 0,
-      "updated_at": "2026-12-23T03:56:12.128486+00:00"
+      "status": "approved",
+      "attempts": 1,
+      "updated_at": "2026-12-23T07:28:21.813695+00:00",
+      "artifact": "artifacts/code-review.md"
     },
     "7": {
       "stage_name": "verification",
-      "status": "blocked",
-      "attempts": 0,
-      "updated_at": "2026-12-23T03:56:12.128486+00:00"
+      "status": "approved",
+      "attempts": 1,
+      "updated_at": "2026-12-23T07:31:08.114378+00:00",
+      "artifact": "artifacts/verification-report.md"
     },
     "8": {
       "stage_name": "pull-request",
-      "status": "blocked",
-      "attempts": 0,
-      "updated_at": "2026-12-23T03:56:12.128486+00:00"
+      "status": "approved",
+      "attempts": 1,
+      "updated_at": "2026-12-23T07:31:52.787445+00:00",
+      "artifact": "artifacts/pr-description.md"
     }
   },
   "events": [
@@ -328,13 +336,113 @@
       "attempt": 1,
       "artifact": "artifacts/impl-plan.md",
       "message": "human approved"
+    },
+    {
+      "at": "2026-12-23T07:24:58.727128+00:00",
+      "type": "phase_started",
+      "phase": 5,
+      "attempt": 1,
+      "artifact": "artifacts/implementation-report.md",
+      "message": "phase started"
+    },
+    {
+      "at": "2026-12-23T07:26:56.404350+00:00",
+      "type": "phase_submitted",
+      "phase": 5,
+      "attempt": 1,
+      "artifact": "artifacts/implementation-report.md",
+      "message": "phase submitted"
+    },
+    {
+      "at": "2026-12-23T07:27:38.172370+00:00",
+      "type": "human_approved",
+      "phase": 5,
+      "attempt": 1,
+      "artifact": "artifacts/implementation-report.md",
+      "message": "human approved"
+    },
+    {
+      "at": "2026-12-23T07:27:38.343900+00:00",
+      "type": "phase_started",
+      "phase": 6,
+      "attempt": 1,
+      "artifact": "artifacts/code-review.md",
+      "message": "phase started"
+    },
+    {
+      "at": "2026-12-23T07:27:48.392877+00:00",
+      "type": "phase_submitted",
+      "phase": 6,
+      "attempt": 1,
+      "artifact": "artifacts/code-review.md",
+      "message": "phase submitted"
+    },
+    {
+      "at": "2026-12-23T07:28:21.813695+00:00",
+      "type": "human_approved",
+      "phase": 6,
+      "attempt": 1,
+      "artifact": "artifacts/code-review.md",
+      "message": "human approved"
+    },
+    {
+      "at": "2026-12-23T07:28:21.980668+00:00",
+      "type": "phase_started",
+      "phase": 7,
+      "attempt": 1,
+      "artifact": "artifacts/verification-report.md",
+      "message": "phase started"
+    },
+    {
+      "at": "2026-12-23T07:28:38.954830+00:00",
+      "type": "phase_submitted",
+      "phase": 7,
+      "attempt": 1,
+      "artifact": "artifacts/verification-report.md",
+      "message": "phase submitted"
+    },
+    {
+      "at": "2026-12-23T07:31:08.114378+00:00",
+      "type": "human_approved",
+      "phase": 7,
+      "attempt": 1,
+      "artifact": "artifacts/verification-report.md",
+      "message": "human approved"
+    },
+    {
+      "at": "2026-12-23T07:31:08.292454+00:00",
+      "type": "phase_started",
+      "phase": 8,
+      "attempt": 1,
+      "artifact": "artifacts/pr-description.md",
+      "message": "phase started"
+    },
+    {
+      "at": "2026-12-23T07:31:26.547149+00:00",
+      "type": "phase_submitted",
+      "phase": 8,
+      "attempt": 1,
+      "artifact": "artifacts/pr-description.md",
+      "message": "phase submitted"
+    },
+    {
+      "at": "2026-12-23T07:31:52.787445+00:00",
+      "type": "human_approved",
+      "phase": 8,
+      "attempt": 1,
+      "artifact": "artifacts/pr-description.md",
+      "message": "human approved"
     }
   ],
   "artifacts": [
     "requirements.md",
     "architecture.md",
     "design-review.md",
-    "impl-plan.md"
+    "impl-plan.md",
+    "implementation-report.md",
+    "code-review.md",
+    "verification-report.md",
+    "pr-description.md"
   ],
   "changes": [
     {
@@ -364,8 +472,9 @@
         "8": 1
       },
       "opened_at": "2026-12-23T03:56:12.128486+00:00",
-      "backup": "intake/backup/001/request.md"
+      "backup": "intake/backup/001/request.md",
+      "closed_at": "2026-12-23T07:31:52.787445+00:00"
     }
   ],
-  "active_change": 1
+  "active_change": null
 }

@@ -13,8 +13,10 @@ Cases use the page at the URL printed by `python3 run.py leave-tracker`. No sepa
 | MT-007 | AC-07 | One pending request is listed. | A second request, name `Dev Patel`, Sick, 2026-07-10 to 2026-07-12. | Choose Reject. | The status becomes rejected and the request stays listed. Approve, Reject, and delete are gone. |
 | MT-008 | AC-08 | One pending, one approved, and one rejected request are listed. | The requests from MT-006 and MT-007, plus one new pending request. | Delete the pending request. Inspect the other two. | The pending request is gone. Approved and rejected requests have no delete icon and stay listed. |
 | MT-009 | AC-09 | One request has been saved. | The request from MT-001. | Reload the page. | The same request is still listed. |
-| MT-010 | NFR-01, NFR-02 | The page has one request in each status. | Results of MT-004. | Narrow the browser to a phone width, then widen it to a laptop width. | On a phone the form sits above the list and both remain usable. On a laptop they sit side by side. Pending, approved, and rejected look different from each other. |
+| MT-010 | NFR-01, NFR-02 | The page has one request in each status. | Results of MT-004. | Narrow the browser to a phone width, then widen it to a laptop width. | The request list stays above the form at both widths, and both regions remain usable. Pending, approved, and rejected use different colors and the status word is visible. |
 | MT-011 | AC-01, AC-02 | The page is open. | Name `Boundary`, Unpaid, 2026-08-01 to 2026-08-01, reason of exactly 100 characters. | Submit the form. | The same-day request is saved as pending and the full reason is kept. |
+| MT-012 | AC-10 | The leave page and the to-do list page can both be opened. | — | Look at both pages without reading the titles. | The leave page is one column on a white page with blue actions. It does not use the to-do list's side-by-side cards, serif type, warm paper, or orange. |
+| MT-013 | AC-11 | One request is saved. | The request from MT-001. | Read the request row. | The row shows the employee name, leave type, start date, end date, and status without opening the request. |
 
 ## Gherkin
 

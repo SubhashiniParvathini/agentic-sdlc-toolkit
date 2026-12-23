@@ -35,12 +35,12 @@ Then run the reopened phase. Leave phases that stayed approved as they are. When
 
 ## Human decisions
 - Only an explicit human decision on the pending artifact permits `approve`, `reject` or `revise "<feedback>"`. Record it immediately, before any more work.
-- `approve`: in guided mode proceed to the next ready phase. In `/run-phase` mode stop. At the configured pause, present a handoff and ask whether to continue here or resume in another chat. Stop when complete.
+- `approve`: in guided mode proceed to the next ready phase. In `/run-phase` mode stop. At the configured pause, present a handoff and ask whether to continue here or resume in another chat. When the final phase is approved, commit that project's unpublished files, push the current branch, and open a pull request into `main` using `artifacts/pr-description.md`. Then stop.
 - `revise`: use the new attempt already recorded by the helper, not another `start`. If escalated, stop for human review. Never retry automatically.
 - `reject`: stop. A phase command, clarification or resume is never an approval.
 
 ## Inputs and side effects
 - The requirement source is the local Markdown file in the active project workspace.
-- The final phase writes a pull-request description in the project artifacts. Do not commit, push, or open a remote pull request unless the human explicitly asks.
+- The final phase writes a pull-request description in the project artifacts. Approving that phase opens the remote pull request. Earlier phases do not commit, push, or open one.
 - Never claim a test, build, or commit succeeded unless its actual result confirms it.
 - Generate automation source; do not execute it unless explicitly requested. Focused implementation tests are separate.
