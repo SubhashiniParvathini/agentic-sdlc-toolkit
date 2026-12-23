@@ -80,54 +80,73 @@
     {
       "at": "2026-12-18T18:01:06.015663+00:00",
       "type": "project_created",
+      "phase": null,
+      "attempt": null,
+      "artifact": null,
       "message": "Workspace initialized from the local requirement."
     },
     {
       "at": "2026-12-18T18:05:00+00:00",
       "type": "phase_submitted",
       "phase": 1,
+      "attempt": null,
+      "artifact": null,
       "message": "Requirements agent wrote artifacts/requirements.md and artifacts/clarification-log.md. Waiting for approval."
     },
     {
       "at": "2026-12-18T18:10:00+00:00",
       "type": "clarifications_answered",
       "phase": 1,
+      "attempt": null,
+      "artifact": null,
       "message": "Reason max 100 characters. Approved and rejected requests stay and cannot be deleted. Status filters narrow the full list."
     },
     {
       "at": "2026-12-18T18:15:00+00:00",
       "type": "human_approved",
       "phase": 1,
+      "attempt": null,
+      "artifact": null,
       "message": "Human approved the requirements."
     },
     {
       "at": "2026-12-18T18:16:00+00:00",
       "type": "phase_submitted",
       "phase": 2,
+      "attempt": null,
+      "artifact": null,
       "message": "Architecture agent wrote artifacts/architecture.md. Waiting for approval before any code."
     },
     {
       "at": "2026-12-18T18:20:00+00:00",
       "type": "human_approved",
       "phase": 2,
+      "attempt": null,
+      "artifact": null,
       "message": "Human approved the architecture, including the Python page and SQLite file."
     },
     {
       "at": "2026-12-18T18:21:00+00:00",
       "type": "phase_submitted",
       "phase": 3,
+      "attempt": null,
+      "artifact": null,
       "message": "Design review found no blocking issues. Waiting for approval."
     },
     {
       "at": "2026-12-18T18:25:00+00:00",
       "type": "human_approved",
       "phase": 3,
+      "attempt": null,
+      "artifact": null,
       "message": "Human approved the design review."
     },
     {
       "at": "2026-12-18T18:26:00+00:00",
       "type": "phase_submitted",
       "phase": 4,
+      "attempt": null,
+      "artifact": null,
       "message": "Planning agent wrote artifacts/impl-plan.md. Waiting for approval before implementation."
     },
     {
@@ -143,6 +162,7 @@
       "type": "checkpoint_reconciled",
       "phase": 5,
       "attempt": 1,
+      "artifact": null,
       "message": "Implementation was interrupted. Code and tests exist; the implementation report and approval are still pending."
     },
     {

@@ -12,6 +12,19 @@ from scripts import checkpoint, ports
 ROOT = Path(__file__).resolve().parent
 
 
+def confirm(prompt: str, default: bool) -> bool:
+    """Treat unavailable interactive input as the prompt's default."""
+    if not sys.stdin.isatty():
+        return default
+    try:
+        response = input(prompt).strip().lower()
+    except EOFError:
+        return default
+    if not response:
+        return default
+    return response in {"y", "yes"}
+
+
 def check_dependencies(app: Path, filename: str) -> None:
     """Let pip check installed versions without contacting a package index."""
     if not (app / filename).resolve().is_relative_to(app.resolve()) or not (app / filename).is_file():
@@ -24,7 +37,7 @@ def check_dependencies(app: Path, filename: str) -> None:
     if check.returncode == 0:
         return
     print(f"Dependencies need attention. From {app}, run: \"{sys.executable}\" -m pip install -r {filename}")
-    if not sys.stdin.isatty() or input("Install now? [y/N] ").strip().lower() not in {"y", "yes"}:
+    if not confirm("Install now? [y/N] ", default=False):
         raise ValueError("Installation skipped. Use a virtual environment if your Python requires one.")
     subprocess.run(install, cwd=app, check=True)
 
@@ -39,7 +52,7 @@ def launch_port(folder: Path) -> int | None:
 
     alternative = ports.next_available(reserved | {port})
     print(f"Port {port} is busy or reserved by another project.")
-    if sys.stdin.isatty() and input(f"Use {alternative} for this run only? [Y/n] ").strip().lower() not in {"", "y", "yes"}:
+    if not confirm(f"Use {alternative} for this run only? [Y/n] ", default=True):
         raise ValueError("Startup cancelled. The saved port is unchanged.")
     print(f"Using temporary port {alternative}. Saved port: {port}.")
     return alternative

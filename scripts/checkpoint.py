@@ -22,6 +22,8 @@ PAUSE = WORKFLOW["controls"]["pause_after_phase"]
 BASELINE = WORKFLOW["workspace"]["requirement"]
 BACKUP = WORKFLOW["workspace"]["requirement_backup"].strip("/")
 IMPLEMENTATION = next(number for number, phase in PHASES.items() if phase["name"] == "implementation")
+PHASE_STATE_FIELDS = {"stage_name", "status", "attempts", "updated_at", "artifact"}
+EVENT_FIELDS = {"at", "type", "phase", "attempt", "artifact", "message"}
 
 
 def phase_label(number: int) -> str:
@@ -86,6 +88,12 @@ def load(folder: Path) -> dict:
     """Refuse inconsistent checkpoints rather than inferring a human decision."""
     manifest = json.loads((folder / "project.json").read_text(encoding="utf-8"))
     state = json.loads((folder / "state.json").read_text(encoding="utf-8"))
+    state.setdefault("changes", [])
+    state.setdefault("active_change", None)
+    if any(not PHASE_STATE_FIELDS.issubset(step) for step in state.get("phase_states", {}).values()):
+        raise ValueError("Checkpoint phase states are missing required fields.")
+    if any(not EVENT_FIELDS.issubset(event) for event in state.get("events", [])):
+        raise ValueError("Checkpoint events are missing required fields.")
     current = state["current_phase"]
     approved = state["approved_phases"]
     if not (manifest["project_id"] == state["project_id"] == folder.name):
@@ -292,8 +300,12 @@ def reopen_phases(state: dict, from_phase: int, now: str) -> None:
         if number < from_phase:
             continue
         step = state["phase_states"][str(number)]
-        step.pop("artifact", None)
-        step.update(status="ready" if number == from_phase else "blocked", attempts=0, updated_at=now)
+        step.update(
+            status="ready" if number == from_phase else "blocked",
+            attempts=0,
+            updated_at=now,
+            artifact=None,
+        )
 
 
 def open_change(folder: Path, requirement: str, reason: str, from_phase: int | None) -> None:
