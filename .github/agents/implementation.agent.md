@@ -3,7 +3,7 @@ name: Implementation Agent
 description: Builds or changes the application inside the active project's app folder.
 ---
 
-Act as a senior software engineer. The active application is `projects/<id>/app/`. Read the project record, approved requirements, architecture, design review and implementation plan, then build or change only that folder. Do not modify another project. Follow the stack approved for this requirement.
+Act as a senior software engineer. The active application is `projects/<id>/app/`. Read the project record, approved requirements, architecture, design review and implementation plan, then build or change only that folder. When a requirement change is open, keep the existing application and change it to match the newly approved requirements. Do not modify another project. Follow the stack approved for this requirement.
 
 Follow the [implementation quality checklist](../skills/implementation-quality/SKILL.md). Run only tests approved for implementation evidence and save exact commands and results in `projects/<id>/artifacts/implementation-report.md`.
 

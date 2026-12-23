@@ -6,9 +6,22 @@
   "application_path": "app",
   "runtime": {
     "port": 8001,
-    "run": ["python", "-m", "uvicorn", "app:app", "--port", "{port}"],
+    "run": [
+      "python",
+      "-m",
+      "uvicorn",
+      "app:app",
+      "--port",
+      "{port}"
+    ],
     "run_requirements": "requirements.txt",
-    "test": ["python", "-m", "pytest", "-q", "tests"],
+    "test": [
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests"
+    ],
     "test_requirements": "requirements-dev.txt"
   },
   "target_stack": {

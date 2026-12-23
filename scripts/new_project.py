@@ -76,7 +76,8 @@ def main() -> None:
         "approved_phases": [], "rejected_phases": [],
         "phase_states": phase_states,
         "events": [{"at": manifest["created_at"], "type": "project_created", "message": "Workspace initialized from the local requirement."}],
-        "artifacts": []
+        "artifacts": [],
+        "changes": []
     }
     (workspace / "state.json").write_text(json.dumps(state, indent=2), encoding="utf-8")
     print(f"Created projects/{project_id}/. To continue in Copilot Chat: /resume-sdlc {project_id}")

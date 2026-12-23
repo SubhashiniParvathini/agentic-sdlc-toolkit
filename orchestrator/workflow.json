@@ -15,6 +15,7 @@
     "root": "projects/<project-id>/",
     "manifest": "project.json",
     "requirement": "intake/requirement.md",
+    "requirement_backup": "intake/backup/",
     "artifacts": "artifacts/",
     "application_source": "app/",
     "tests": "app/tests/",
