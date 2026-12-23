@@ -103,6 +103,21 @@ def test_guided_progress_and_resume(project):
     phase(project, number, "start", success=False)
 
 
+def test_new_projects_use_uniform_checkpoint_fields(project):
+    state = json.loads((project / "state.json").read_text(encoding="utf-8"))
+    phase_fields = {"stage_name", "status", "attempts", "updated_at", "artifact"}
+    event_fields = {"at", "type", "phase", "attempt", "artifact", "message"}
+
+    assert state["active_change"] is None
+    assert state["changes"] == []
+    assert all(phase_fields.issubset(step) for step in state["phase_states"].values())
+    assert all(event_fields.issubset(event) for event in state["events"])
+
+    phase(project, 1, "start")
+    state = json.loads((project / "state.json").read_text(encoding="utf-8"))
+    assert all(event_fields.issubset(event) for event in state["events"])
+
+
 def test_revisions_are_limited(project):
     phase(project, 1, "start")
     (project / "artifacts/requirements.md").write_text("Track books", encoding="utf-8")

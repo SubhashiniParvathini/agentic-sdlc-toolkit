@@ -49,6 +49,7 @@ def main() -> None:
             "status": "ready" if phase["id"] == first_phase["id"] else "blocked",
             "attempts": 0,
             "updated_at": None,
+            "artifact": None,
         }
         for phase in phases
     }
@@ -75,9 +76,14 @@ def main() -> None:
         "last_completed_phase_name": None,
         "approved_phases": [], "rejected_phases": [],
         "phase_states": phase_states,
-        "events": [{"at": manifest["created_at"], "type": "project_created", "message": "Workspace initialized from the local requirement."}],
+        "events": [{
+            "at": manifest["created_at"], "type": "project_created", "phase": None,
+            "attempt": None, "artifact": None,
+            "message": "Workspace initialized from the local requirement.",
+        }],
         "artifacts": [],
-        "changes": []
+        "changes": [],
+        "active_change": None,
     }
     (workspace / "state.json").write_text(json.dumps(state, indent=2), encoding="utf-8")
     print(f"Created projects/{project_id}/. To continue in Copilot Chat: /resume-sdlc {project_id}")
