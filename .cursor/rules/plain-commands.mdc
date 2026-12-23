@@ -1,0 +1,15 @@
+---
+description: Run a mapped toolkit command when the user asks in plain language
+alwaysApply: true
+---
+
+# Plain-language commands
+
+`commands.json` is the map, in the same role as `scripts` in a Node `package.json`. When the user asks to show progress, start or open an app, run tests, or change a requirement, read that file and run the matching command from the repository root.
+
+- Replace a leading `python` with `python3` on Mac and `py -3` on Windows.
+- "Leave tracker" is `leave-tracker`. "To-do list" and "todo list" are `todo-list`. Any other app uses its folder name under `projects/`.
+- Ask only for a missing project, requirement file, or reason. Use the user's words as `{reason}`.
+- Use `change-from` when they name the phase that should stay approved. Otherwise use `change`, which reopens phase 1.
+- Leave the server running after a start request. Show the command result.
+- Skip the map when they are asking to edit code rather than operate a project.

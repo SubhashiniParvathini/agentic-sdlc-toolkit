@@ -8,7 +8,7 @@ Use the [README](../README.md) for cloning, starting apps, checking progress and
 
 Each application has its own folder, such as [todo-list](../projects/todo-list/) or [leave-tracker](../projects/leave-tracker/). Its folder name is the project ID. Both examples use the same layout:
 
-- **`intake/requirement.md`** — a copy of the request supplied at creation. You can reuse the sample [my-requirement.md](../my-requirement.md) for another app without changing the saved copy.
+- **`intake/requirement.md`** — the current request. A later change updates this file and keeps the previous wording in `intake/backup/`. You can reuse the sample [my-requirement.md](../my-requirement.md) for another app.
 - **`project.json`** — how to run the app: its ID, paths, approved technology choices, commands and any assigned port. New projects start without a selected technology stack.
 - **`state.json`** — where development stopped: current and last completed phases, names, attempts, approvals, rejections, reports and event history. Before the first approval, the last completed phase is `0` with no name.
 - **`artifacts/`** — the [reports for each phase](#run-one-phase-at-a-time). `clarification-log.md` records questions and answers when needed. Later reports appear as work progresses.
@@ -20,23 +20,23 @@ Each application has its own folder, such as [todo-list](../projects/todo-list/)
 - [scripts/new_project.py](../scripts/new_project.py) creates the folders, copies the requirement and initializes the two JSON files. It refuses to overwrite a project.
 - [scripts/checkpoint.py](../scripts/checkpoint.py) checks the project against the workflow and records phase starts, submissions and decisions. The orchestrator calls it; you don't need to edit `state.json`.
 
-An approval unlocks the next phase. A revision uses another attempt, up to three attempts total per phase. At the limit, a further revision needs human review. Rejection stops the workflow.
+An approval unlocks the next phase. A revision uses another attempt, up to three attempts total per phase. At the limit, a further revision needs human review. Rejection stops the workflow. A requirement change after work has started stays on the same project. See [When the requirement changes](#when-the-requirement-changes).
 
 After an interruption, resume the existing project. Work in progress continues on the same attempt. A submitted report waits for your decision. If the reports and checkpoint disagree, resolve the mismatch before continuing; a file alone does not prove approval.
 
-### Create a workspace without starting an agent
+### When the requirement changes
 
-Use this **instead of** the guided start in the README if you want to control phase 1 yourself. Choose a name that doesn't already exist.
+`revise` reworks only the phase that is waiting for approval. A new requirement uses the same project. The phrases and commands are in the [README](../README.md#start-or-change-a-project).
 
-```bash
-# Mac
-python3 scripts/new_project.py --name "Leave Tracker Demo" --requirement my-requirement.md
-```
+`intake/requirement.md` becomes the new wording. The previous wording and the previous phase reports are saved together in `intake/backup/001/`. The change leaves phase 1 ready, and the start command begins it. The application in `app/` stays, including its saved port. You approve the reopened phases the same way as the first pass.
 
-```powershell
-# Windows
-py -3 scripts/new_project.py --name "Leave Tracker Demo" --requirement my-requirement.md
-```
+This works while a project is in progress, paused, rejected, escalated, or already complete. Before phase 1 has started, edit `intake/requirement.md` directly.
+
+`--from 5` keeps phases 1–4 approved when those reports still match the new request. Later phases run again.
+
+## Create a workspace
+
+The [README create row](../README.md#start-or-change-a-project) makes the folder. The chat phrase also starts phase 1. The terminal command only creates the folder and leaves phase 1 ready, so you can start that phase yourself. The script refuses a name that already exists.
 
 ## Run one phase at a time
 
@@ -55,7 +55,7 @@ The [SDLC Orchestrator](../.github/agents/sdlc-orchestrator.agent.md) checks the
 
 ## Where Copilot gets its instructions
 
-The files in [.github/prompts/](../.github/prompts/) connect chat shortcuts to the orchestrator. `start-sdlc.prompt.md` creates a project, `resume-sdlc.prompt.md` reopens one, `status.prompt.md` only reads progress, and `run-phase.prompt.md` selects single-phase mode.
+The files in [.github/prompts/](../.github/prompts/) connect chat shortcuts to the orchestrator. `start-sdlc.prompt.md` creates a project, `resume-sdlc.prompt.md` reopens one, `change-requirement.prompt.md` records a requirement change, `status.prompt.md` only reads progress, and `run-phase.prompt.md` selects single-phase mode.
 
 ### Skills
 
@@ -76,6 +76,7 @@ Agents define **who does the work**. Each folder in [.github/skills/](../.github
 - [.github/instructions/artifacts.instructions.md](../.github/instructions/artifacts.instructions.md) defines report details such as status, approver and links between requirements and tests.
 - [.github/instructions/python.instructions.md](../.github/instructions/python.instructions.md) sets coding and testing conventions for Python files only.
 - [.cursor/rules/framework-standards.mdc](../.cursor/rules/framework-standards.mdc) guides Cursor when maintaining checkpoints, port assignments and existing project history.
+- [.cursor/rules/plain-commands.mdc](../.cursor/rules/plain-commands.mdc) runs the phrase mapped in `commands.json` when you ask in chat.
 - [.github/pull_request_template.md](../.github/pull_request_template.md) provides GitHub's standard change summary, test evidence and reviewer checklist.
 
 ## Inside the example apps
@@ -90,7 +91,7 @@ These files are relative to each project's `app/` folder. Other technology choic
 
 ### Why there is one launcher
 
-[run.py](../run.py) lets you use the [same commands](../README.md#run-an-app-or-check-progress) for different apps. It reads `runtime` from [project.json](../projects/leave-tracker/project.json), checks the relevant dependencies and asks before installing missing ones. Review these settings before running an unfamiliar project.
+The [README](../README.md#run-an-app-or-check-progress) lists the phrases. [run.py](../run.py) runs them for any project. It reads `runtime` from [project.json](../projects/leave-tracker/project.json), checks the relevant dependencies and asks before installing missing ones. Review these settings before running an unfamiliar project.
 
 `runtime.run` and `runtime.test` are lists of arguments executed from `app/`. A leading `python` uses the interpreter that started the launcher. `run_requirements` and `test_requirements` identify the respective pip files.
 

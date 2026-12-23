@@ -19,21 +19,67 @@ PHASES = {phase["id"]: phase for phase in WORKFLOW["phases"]}
 ORDER = list(PHASES)
 LIMIT = WORKFLOW["controls"]["max_retries_per_phase"]
 PAUSE = WORKFLOW["controls"]["pause_after_phase"]
+BASELINE = WORKFLOW["workspace"]["requirement"]
+BACKUP = WORKFLOW["workspace"]["requirement_backup"].strip("/")
+IMPLEMENTATION = next(number for number, phase in PHASES.items() if phase["name"] == "implementation")
 
 
 def phase_label(number: int) -> str:
     return f"{number} - {PHASES[number]['name'].replace('-', ' ').title()}"
 
 
-def check_application(folder: Path, status: str) -> None:
+def project_file(folder: Path, relative: object) -> Path:
+    if not isinstance(relative, str) or not relative or Path(relative).is_absolute():
+        raise ValueError("Project files must stay inside the project.")
+    path = (folder / relative).resolve()
+    if not path.is_relative_to(folder.resolve()):
+        raise ValueError("Project files must stay inside the project.")
+    return path
+
+
+def open_change_keeps_app(state: dict) -> bool:
+    """A change may leave the application in place while implementation is redone."""
+    active = state.get("active_change")
+    if not active:
+        return False
+    change = next(item for item in state["changes"] if item["id"] == active)
+    phase_status = state["phase_states"][str(IMPLEMENTATION)]["status"]
+    return change["from_phase"] <= IMPLEMENTATION and phase_status in {"ready", "blocked"}
+
+
+def check_application(folder: Path, status: str, state: dict) -> None:
     manifest = json.loads((folder / "project.json").read_text(encoding="utf-8"))
     app = folder / manifest["application_path"]
     existing = manifest.get("target_stack", {}).get("status") == "existing"
     has_files = app.is_dir() and any(p.is_file() for p in app.rglob("*") if not p.name.startswith("."))
-    if status in {"ready", "blocked"} and not existing and has_files:
+    if status in {"ready", "blocked"} and not existing and has_files and not open_change_keeps_app(state):
         raise ValueError("Application files exist before implementation. Confirm the checkpoint before resuming.")
     if status in {"approved", "awaiting_approval"} and not has_files:
         raise ValueError("Implementation is recorded but the application is missing.")
+
+
+def validate_changes(folder: Path, manifest: dict, state: dict) -> None:
+    changes = state.get("changes", [])
+    if not isinstance(changes, list):
+        raise ValueError("Changes must be a list.")
+    for index, change in enumerate(changes, start=1):
+        if not isinstance(change, dict) or change.get("id") != index:
+            raise ValueError("Change ids must be sequential.")
+        if change.get("from_phase") not in PHASES or not str(change.get("reason", "")).strip():
+            raise ValueError(f"Check change {index}.")
+        if not change.get("opened_at") or not isinstance(change.get("previous_approved_phases"), list):
+            raise ValueError(f"Check change {index}.")
+        backup = project_file(folder, change.get("backup", ""))
+        archive = project_file(folder, change.get("archive", ""))
+        if not backup.is_file() or not backup.read_text(encoding="utf-8").strip():
+            raise ValueError(f"Missing backup for change {index}.")
+        if not archive.is_dir():
+            raise ValueError(f"Missing archive for change {index}.")
+    active = state.get("active_change")
+    if active is not None and active not in {item["id"] for item in changes}:
+        raise ValueError("The open change is not recorded.")
+    if changes and manifest["requirement_source"] != BASELINE:
+        raise ValueError(f"The current requirement must stay at {BASELINE}.")
 
 
 def load(folder: Path) -> dict:
@@ -44,8 +90,11 @@ def load(folder: Path) -> dict:
     approved = state["approved_phases"]
     if not (manifest["project_id"] == state["project_id"] == folder.name):
         raise ValueError("Folder name, project.json and state.json must identify the same project.")
-    if not (folder / manifest["requirement_source"]).is_file():
+    if not project_file(folder, manifest["requirement_source"]).is_file():
         raise ValueError("Missing project requirement.")
+    if not project_file(folder, BASELINE).is_file():
+        raise ValueError("Missing original requirement.")
+    validate_changes(folder, manifest, state)
     if approved != ORDER[:len(approved)]:
         raise ValueError("Approvals are out of order.")
     completed = approved == ORDER
@@ -74,7 +123,7 @@ def load(folder: Path) -> dict:
             if status != expected:
                 raise ValueError(f"Phase {number} status conflicts with the checkpoint.")
         if phase["name"] == "implementation":
-            check_application(folder, status)
+            check_application(folder, status, state)
         path = folder / "artifacts" / phase["artifact"]
         if status in {"approved", "awaiting_approval"}:
             text = path.read_text(encoding="utf-8") if path.is_file() else ""
@@ -107,11 +156,23 @@ def summary(folder: Path) -> str:
         "completed": "All phases approved.",
     }
     following = next((n for n in PHASES if n > current), None)
+    changes = state.get("changes") or []
+    note = ""
+    active = state.get("active_change")
+    if active:
+        change = next(item for item in changes if item["id"] == active)
+        note = (
+            f"\nRequirement change {active}. Current requirement: {BASELINE}. "
+            f"Previous wording: {change['backup']}"
+        )
+    elif changes:
+        note = f"\nRequirement changes recorded: {len(changes)}."
     return (
         f"{state.get('project_name', folder.name)} | {phase_label(current)} | "
         f"{status.replace('_', ' ')} | {len(state['approved_phases'])}/{len(PHASES)} approved | "
         f"attempt {step['attempts']}/{LIMIT}\n"
         f"Next phase: {phase_label(following) if following else 'none'}. Action: {actions[status]}"
+        f"{note}"
     )
 
 
@@ -152,7 +213,7 @@ def record(folder: Path, number: int, action: str, feedback: str = "") -> None:
             raise ValueError(f"Write {path.name} before submitting phase {number}.")
         status, event = "awaiting_approval", "phase_submitted"
         if phase["name"] == "implementation":
-            check_application(folder, status)
+            check_application(folder, status, state)
             port = assign_port(folder)
             if port is not None:
                 print(f"Saved web port: {port}")
@@ -189,6 +250,12 @@ def record(folder: Path, number: int, action: str, feedback: str = "") -> None:
             state["status"] = "paused" if number == PAUSE else "ready"
         else:
             state["status"] = "completed"
+            active = state.get("active_change")
+            if active:
+                for change in state["changes"]:
+                    if change["id"] == active:
+                        change["closed_at"] = now
+                state["active_change"] = None
     state["events"].append({
         "at": now, "type": event, "phase": number, "attempt": step["attempts"],
         "artifact": f"artifacts/{path.name}", "message": feedback or event.replace("_", " "),
@@ -196,12 +263,112 @@ def record(folder: Path, number: int, action: str, feedback: str = "") -> None:
     save(folder / "state.json", json.dumps(state, indent=2) + "\n")
 
 
+def archive_replaced_reports(folder: Path, state: dict, destination: Path, from_phase: int) -> None:
+    destination.mkdir(parents=True, exist_ok=True)
+    for phase in PHASES.values():
+        if phase["id"] < from_phase:
+            continue
+        source = folder / "artifacts" / phase["artifact"]
+        if source.is_file():
+            source.rename(destination / phase["artifact"])
+    if from_phase == ORDER[0]:
+        log = folder / "artifacts" / "clarification-log.md"
+        if log.is_file():
+            log.rename(destination / log.name)
+    state["artifacts"] = [name for name in state["artifacts"] if (folder / "artifacts" / name).is_file()]
+
+
+def reopen_phases(state: dict, from_phase: int, now: str) -> None:
+    approved = [number for number in state["approved_phases"] if number < from_phase]
+    state["approved_phases"] = approved
+    state["rejected_phases"] = [number for number in state["rejected_phases"] if number < from_phase]
+    last = approved[-1] if approved else 0
+    state["last_completed_phase"] = last
+    state["last_completed_phase_name"] = PHASES[last]["name"] if last else None
+    state["current_phase"] = from_phase
+    state["current_phase_name"] = PHASES[from_phase]["name"]
+    state["status"] = "ready"
+    for number in PHASES:
+        if number < from_phase:
+            continue
+        step = state["phase_states"][str(number)]
+        step.pop("artifact", None)
+        step.update(status="ready" if number == from_phase else "blocked", attempts=0, updated_at=now)
+
+
+def open_change(folder: Path, requirement: str, reason: str, from_phase: int | None) -> None:
+    """Keep this project and redo the phases affected by a new requirement."""
+    state = load(folder)
+    if state["status"] == "not_started":
+        raise ValueError(f"This project has not started. Update {BASELINE} before phase 1, or start that phase.")
+    if not reason.strip():
+        raise ValueError("Include the reason for the change.")
+    start = ORDER[0] if from_phase is None else from_phase
+    if start not in PHASES:
+        raise ValueError("Choose a phase from the workflow.")
+    if state["status"] != "completed" and start > state["current_phase"]:
+        raise ValueError(f"Phase {start} has not been reached. Current phase is {state['current_phase']}.")
+    source = Path(requirement).expanduser().resolve()
+    if not source.is_file():
+        raise ValueError(f"Requirement file not found: {source}")
+    text = source.read_text(encoding="utf-8")
+    if not text.strip():
+        raise ValueError("Write the requirement before recording a change.")
+    current_path = project_file(folder, BASELINE)
+    if text == current_path.read_text(encoding="utf-8"):
+        raise ValueError("That requirement matches the active one. Nothing to change.")
+
+    now = datetime.now(timezone.utc).isoformat()
+    change_id = len(state.get("changes", [])) + 1
+    relative_archive = f"{BACKUP}/{change_id:03d}"
+    relative_backup = f"{relative_archive}/request.md"
+    backup = project_file(folder, relative_backup)
+    archive = project_file(folder, relative_archive)
+    if archive.exists():
+        raise ValueError(f"Change {change_id} already has files.")
+    previous_attempts = {
+        str(number): state["phase_states"][str(number)]["attempts"] for number in PHASES if number >= start
+    }
+    archive.mkdir(parents=True)
+    backup.write_text(current_path.read_text(encoding="utf-8"), encoding="utf-8")
+    current_path.write_text(text, encoding="utf-8")
+    archive_replaced_reports(folder, state, archive, start)
+    if state.get("active_change"):
+        for earlier in state["changes"]:
+            if earlier["id"] == state["active_change"]:
+                earlier["superseded_at"] = now
+    state.setdefault("changes", []).append({
+        "id": change_id,
+        "reason": reason.strip(),
+        "backup": relative_backup,
+        "from_phase": start,
+        "archive": relative_archive,
+        "previous_status": state["status"],
+        "previous_approved_phases": list(state["approved_phases"]),
+        "previous_attempts": previous_attempts,
+        "opened_at": now,
+    })
+    state["active_change"] = change_id
+    reopen_phases(state, start, now)
+    manifest = json.loads((folder / "project.json").read_text(encoding="utf-8"))
+    manifest["requirement_source"] = BASELINE
+    save(folder / "project.json", json.dumps(manifest, indent=2) + "\n")
+    state["events"].append({
+        "at": now, "type": "requirement_change", "phase": start, "attempt": 0,
+        "artifact": BASELINE, "message": reason.strip(),
+    })
+    save(folder / "state.json", json.dumps(state, indent=2) + "\n")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project")
-    parser.add_argument("phase", type=int, choices=PHASES)
-    parser.add_argument("action", choices=["start", "submit", "approve", "revise", "reject"])
+    parser.add_argument("phase_or_change", help="Phase number, or change")
+    parser.add_argument("action", nargs="?", default=None)
     parser.add_argument("feedback", nargs="?", default="")
+    parser.add_argument("--requirement", help="Markdown file containing the changed requirement")
+    parser.add_argument("--reason", default="", help="Why the requirement changed")
+    parser.add_argument("--from", dest="from_phase", type=int, help="First phase to redo; default is phase 1")
     args = parser.parse_args()
     folder = ROOT / "projects" / args.project
     if (
@@ -210,7 +377,24 @@ def main() -> None:
     ):
         parser.error("Use an existing project folder name, not a path.")
     try:
-        record(folder, args.phase, args.action, args.feedback)
+        if args.phase_or_change == "change":
+            if args.action or args.feedback:
+                parser.error("A requirement change uses --requirement and --reason.")
+            if not args.requirement:
+                parser.error("Pass --requirement with the new requirement file.")
+            open_change(folder, args.requirement, args.reason, args.from_phase)
+        else:
+            if args.requirement or args.reason or args.from_phase is not None:
+                parser.error("Use the change action to record a new requirement.")
+            if args.action not in {"start", "submit", "approve", "revise", "reject"}:
+                parser.error("Action must be start, submit, approve, revise or reject.")
+            try:
+                number = int(args.phase_or_change)
+            except ValueError:
+                parser.error("Use a phase number or change.")
+            if number not in PHASES:
+                parser.error("Choose a phase from the workflow.")
+            record(folder, number, args.action, args.feedback)
         print(summary(folder))
     except (OSError, KeyError, ValueError) as error:
         parser.error(str(error))

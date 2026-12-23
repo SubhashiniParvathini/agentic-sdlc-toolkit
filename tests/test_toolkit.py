@@ -39,6 +39,27 @@ def phase(project, number, *args, success=True):
     return cli(project.parents[1], "scripts/checkpoint.py", project.name, str(number), *args, success=success)
 
 
+def approve_through(project):
+    for step in WORKFLOW["phases"]:
+        number = step["id"]
+        phase(project, number, "start")
+        if step["name"] == "implementation":
+            (project / "app/books.py").write_text("print('books')\n", encoding="utf-8")
+            configure(project, run=["python", "books.py", "{port}"])
+        report = project / "artifacts" / step["artifact"]
+        report.write_text("- **Status:** draft\n- **Approver:** PENDING\n", encoding="utf-8")
+        phase(project, number, "submit")
+        phase(project, number, "approve")
+
+
+def change(project, filename, reason, *extra, success=True):
+    root = project.parents[1]
+    return cli(
+        root, "scripts/checkpoint.py", project.name, "change",
+        "--requirement", filename, "--reason", reason, *extra, success=success,
+    )
+
+
 def configure(project, **runtime):
     config = project / "project.json"
     manifest = json.loads(config.read_text(encoding="utf-8"))
@@ -174,3 +195,150 @@ def test_duplicate_assignment_can_be_declined(project, monkeypatch):
     with pytest.raises(ValueError, match="Startup cancelled"):
         run.launch_port(project)
     assert saved_port(project) == 8000
+
+
+def test_requirement_change_reopens_the_same_project(project):
+    approve_through(project)
+    root = project.parents[1]
+    original = (project / "intake/requirement.md").read_text(encoding="utf-8")
+    (project / "artifacts/clarification-log.md").write_text("Asked about titles.\n", encoding="utf-8")
+    state = json.loads((project / "state.json").read_text(encoding="utf-8"))
+    state["artifacts"].append("clarification-log.md")
+    (project / "state.json").write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+    (root / "change.md").write_text("Track borrowed books.\n", encoding="utf-8")
+
+    opened = change(project, "change.md", "Borrowing is now in scope")
+    assert "Previous wording: intake/backup/001/request.md" in opened
+    assert "ready" in opened
+    assert (project / "intake/requirement.md").read_text(encoding="utf-8") == "Track borrowed books.\n"
+    assert (project / "intake/backup/001/request.md").read_text(encoding="utf-8") == original
+    assert (project / "intake/backup/001/requirements.md").is_file()
+    assert (project / "intake/backup/001/pr-description.md").is_file()
+    assert (project / "intake/backup/001/clarification-log.md").is_file()
+    assert not (project / "artifacts/requirements.md").exists()
+    assert (project / "app/books.py").is_file()
+
+    state = json.loads((project / "state.json").read_text(encoding="utf-8"))
+    assert state["status"] == "ready"
+    assert state["approved_phases"] == []
+    assert state["last_completed_phase"] == 0
+    assert state["last_completed_phase_name"] is None
+    assert state["current_phase"] == 1
+    assert state["active_change"] == 1
+    assert state["changes"][0]["previous_status"] == "completed"
+    assert state["changes"][0]["previous_approved_phases"] == [1, 2, 3, 4, 5, 6, 7, 8]
+    assert any(event["type"] == "requirement_change" for event in state["events"])
+    manifest = json.loads((project / "project.json").read_text(encoding="utf-8"))
+    assert manifest["requirement_source"] == "intake/requirement.md"
+    assert saved_port(project) >= 8000
+    assert "Requirement change 1" in cli(root, "run.py", "status", project.name)
+    phase(project, 1, "start")
+    assert "matches the active" in change(project, "change.md", "Again", success=False)
+
+
+def test_change_can_keep_earlier_approvals(project):
+    approve_through(project)
+    root = project.parents[1]
+    (project / "artifacts/clarification-log.md").write_text("Original questions.\n", encoding="utf-8")
+    (root / "later.md").write_text("Add a shelf label.\n", encoding="utf-8")
+    opened = change(project, "later.md", "Labels only", "--from", "5")
+    assert "Requirement change 1" in opened
+    state = json.loads((project / "state.json").read_text(encoding="utf-8"))
+    assert state["approved_phases"] == [1, 2, 3, 4]
+    assert state["current_phase"] == 5
+    assert state["last_completed_phase"] == 4
+    assert state["last_completed_phase_name"] == "implementation-planning"
+    assert (project / "artifacts/requirements.md").is_file()
+    assert (project / "artifacts/impl-plan.md").is_file()
+    assert (project / "artifacts/clarification-log.md").is_file()
+    assert not (project / "artifacts/implementation-report.md").exists()
+    assert (project / "intake/backup/001/code-review.md").is_file()
+    assert "before implementation" not in cli(root, "run.py", "status", project.name)
+    phase(project, 4, "start", success=False)
+    phase(project, 5, "start")
+
+
+def test_changes_stack_and_close_when_the_workflow_finishes(project):
+    phase(project, 1, "start")
+    (project / "artifacts/requirements.md").write_text("- **Status:** draft\n- **Approver:** PENDING\n", encoding="utf-8")
+    phase(project, 1, "submit")
+    phase(project, 1, "approve")
+    root = project.parents[1]
+    (root / "one.md").write_text("First change.\n", encoding="utf-8")
+    (root / "two.md").write_text("Second change.\n", encoding="utf-8")
+    change(project, "one.md", "First correction")
+    change(project, "two.md", "Second correction")
+    state = json.loads((project / "state.json").read_text(encoding="utf-8"))
+    assert state["active_change"] == 2
+    assert "superseded_at" in state["changes"][0]
+    assert "closed_at" not in state["changes"][0]
+    assert (project / "intake/requirement.md").read_text(encoding="utf-8") == "Second change.\n"
+    assert (project / "intake/backup/002/request.md").read_text(encoding="utf-8") == "First change.\n"
+    assert not (project / "intake/changes").exists()
+    assert (project / "intake/backup/002").is_dir()
+    approve_through(project)
+    state = json.loads((project / "state.json").read_text(encoding="utf-8"))
+    assert state["status"] == "completed"
+    assert state["active_change"] is None
+    assert "closed_at" in state["changes"][1]
+    assert "Requirement changes recorded: 2." in cli(root, "run.py", "status", project.name)
+
+
+def test_change_archives_unsubmitted_work_and_reopens_stuck_projects(project):
+    root = project.parents[1]
+    (root / "change.md").write_text("Different.\n", encoding="utf-8")
+    before = (project / "state.json").read_bytes()
+    assert "has not started" in change(project, "change.md", "Too early", success=False)
+    assert (project / "state.json").read_bytes() == before
+
+    phase(project, 1, "start")
+    (project / "artifacts/requirements.md").write_text("draft without approval\n", encoding="utf-8")
+    change(project, "change.md", "Replace the draft")
+    assert not (project / "artifacts/requirements.md").exists()
+    assert (project / "intake/backup/001/requirements.md").read_text(encoding="utf-8") == "draft without approval\n"
+    assert "ready" in cli(root, "run.py", "status", project.name)
+
+    phase(project, 1, "start")
+    (project / "artifacts/requirements.md").write_text("- **Status:** draft\n- **Approver:** PENDING\n", encoding="utf-8")
+    phase(project, 1, "submit")
+    for _ in range(WORKFLOW["controls"]["max_retries_per_phase"] - 1):
+        phase(project, 1, "revise", "Clarify titles")
+        phase(project, 1, "submit")
+    assert "escalated" in phase(project, 1, "revise", "More changes")
+    (root / "after-limit.md").write_text("Start over with a clearer request.\n", encoding="utf-8")
+    reopened = change(project, "after-limit.md", "The attempt limit was about the old wording")
+    assert "ready" in reopened
+    state = json.loads((project / "state.json").read_text(encoding="utf-8"))
+    assert state["phase_states"]["1"]["attempts"] == 0
+    assert state["changes"][-1]["previous_status"] == "escalated"
+    phase(project, 1, "start")
+
+
+def test_change_cannot_skip_past_the_current_phase(project):
+    phase(project, 1, "start")
+    (project / "artifacts/requirements.md").write_text("- **Status:** draft\n- **Approver:** PENDING\n", encoding="utf-8")
+    phase(project, 1, "submit")
+    phase(project, 1, "approve")
+    (project.parents[1] / "later.md").write_text("Skip ahead.\n", encoding="utf-8")
+    assert "has not been reached" in change(project, "later.md", "Too soon", "--from", "6", success=False)
+
+
+def test_plain_language_commands_are_mapped():
+    commands = json.loads((ROOT / "commands.json").read_text(encoding="utf-8"))["commands"]
+    names = [item["name"] for item in commands]
+    assert len(names) == len(set(names))
+    assert {"status", "start", "test", "change", "change-from"} <= set(names)
+    for item in commands:
+        assert item["say"]
+        assert item["run"][0] == "python"
+        for token in ("{project}", "{file}", "{reason}", "{from}"):
+            if any(token in part for part in item["run"]):
+                assert any(token in phrase for phrase in item["say"])
+
+
+def test_older_checkpoint_without_changes_still_loads(project):
+    path = project / "state.json"
+    state = json.loads(path.read_text(encoding="utf-8"))
+    del state["changes"]
+    path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+    assert "not started" in cli(project.parents[1], "run.py", "status", project.name)

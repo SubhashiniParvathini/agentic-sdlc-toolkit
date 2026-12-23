@@ -30,3 +30,5 @@ Build a small leave tracker with one clean web page. This is a new application. 
 - The form and the list are visually separate.
 - Pending, approved, and rejected statuses are easy to tell apart.
 - Empty filters say that nothing is in that filter.
+- Make the interface clearer and easier to scan.
+- Do not reuse the to-do list layout, colors, or visual pattern. A person should be able to tell the two applications apart at a glance.

@@ -9,5 +9,7 @@ alwaysApply: true
 - Use `orchestrator/workflow.json` as the source of phase IDs and names. Keep each `phase_states["<id>"].stage_name`, `current_phase_name` and `last_completed_phase_name` aligned with its ID on every write.
 - Before any phase is complete, use `last_completed_phase: 0` and `last_completed_phase_name: null`.
 - Preserve existing progress, approvals and event history when adding fields to older checkpoints.
+- A requirement change after work has started uses `scripts/checkpoint.py <id> change`. `intake/requirement.md` becomes the new wording. The previous wording and replaced reports go together in `intake/backup/<number>/`. Older checkpoints may omit `changes` until the first change.
 - For web apps use `{port}` in `runtime.run` and let `scripts/ports.py` assign the port. Keep saved assignments stable and startup alternatives temporary. Do not allocate a port for a non-server app.
 - Remove obsolete code, files and duplicate instructions when replacing a workflow. Keep user data and project history, and check references before deleting anything.
+- Keep plain-language command phrases and their argument lists in `commands.json`. The Cursor rule runs that map; do not copy the command list into another rule.

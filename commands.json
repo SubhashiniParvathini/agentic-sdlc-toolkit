@@ -1,0 +1,39 @@
+{
+  "commands": [
+    {
+      "name": "status",
+      "say": ["show progress", "what's the status", "check all projects"],
+      "run": ["python", "run.py", "status"]
+    },
+    {
+      "name": "status-one",
+      "say": ["check {project}", "status of {project}"],
+      "run": ["python", "run.py", "status", "{project}"]
+    },
+    {
+      "name": "start",
+      "say": ["start {project}", "open {project}", "run {project}"],
+      "run": ["python", "run.py", "{project}"]
+    },
+    {
+      "name": "test",
+      "say": ["test everything", "test all apps"],
+      "run": ["python", "run.py", "test"]
+    },
+    {
+      "name": "test-one",
+      "say": ["test {project}"],
+      "run": ["python", "run.py", "test", "{project}"]
+    },
+    {
+      "name": "change",
+      "say": ["change the {project} requirement using {file}. {reason}"],
+      "run": ["python", "scripts/checkpoint.py", "{project}", "change", "--requirement", "{file}", "--reason", "{reason}"]
+    },
+    {
+      "name": "change-from",
+      "say": ["change the {project} requirement using {file} from phase {from}. {reason}"],
+      "run": ["python", "scripts/checkpoint.py", "{project}", "change", "--requirement", "{file}", "--reason", "{reason}", "--from", "{from}"]
+    }
+  ]
+}
